@@ -41,12 +41,12 @@ MIN_N = 5               # builds wearing the unique with the skill
 MIN_LIFT = 3.0          # times more often with this skill than on the whole ladder
 MIN_SHARE = 0.2         # of the skill's ladder builds
 PAIR_LIFT = 1.5         # two uniques of one kit are worn together at least this much more than chance
-MAX_KIT = 4             # uniques in one kit
+MAX_KIT = 3             # uniques in one kit (a build skeleton holds three)
 SINGLES_PER_SKILL = 2   # extra chains with one kit unique each
 KEYSTONE_SHARE, KEYSTONE_LIFT = 0.5, 2.0
 MAX_STACK = 3           # chains in one combo
 COMBOS_PER_MAIN = 3
-MAX_UNIQUES = 4         # in one combo
+MAX_UNIQUES = 3         # in one combo (a build skeleton holds three)
 BASES_PER_MAIN = 4      # best chains of a skill a combo may start from
 MIN_PART_SCORE = 0.2
 
@@ -111,7 +111,8 @@ def kits(g, cat: catmod.Catalog | None = None) -> tuple[list[dict], dict]:
             if "unique:" + r["name"] not in g.entities:
                 missing[r["name"]] += r["n"]
         strong = [r for r in strong if "unique:" + r["name"] in g.entities
-                  and g._legal([g.entities["unique:" + r["name"]]], main)]
+                  and g._legal([g.entities["unique:" + r["name"]]], main)
+                  and (cat.uniques.get(r["name"]) or {}).get("slot") != "Jewel"]      # the builder cannot socket jewels yet
         if not strong:
             continue
         kit = [strong[0]]
@@ -405,3 +406,19 @@ def rules(g, cat: catmod.Catalog | None = None, data: dict | None = None) -> lis
             ents[0].add("p", Link(tok, 1.0, ev[0]))
             ents[1].add("c", Link(tok, 1.0, ev[1], payoff=1.0))
     return kept
+
+
+def buildable(chains: list[dict], cat: catmod.Catalog, seed: int = 7) -> tuple[list[dict], Counter]:
+    """The chains a build skeleton can be made of, and why the others were dropped. The graph's own legality
+    check knows slots and one ascendancy; the skeleton also knows which weapon the skill ends up with (a quiver
+    needs a bow in hand, a Concoction cannot be thrown with a wand)."""
+    import random
+    from .skeletons import Generator
+    gen = Generator(cat, chains=[])
+    kept, why = [], Counter()
+    for c in chains:
+        if gen._src_mechanics_graph(random.Random(f"{seed}:{c['id']}"), [], chain=c) is None:
+            why[(gen.last_reject or "rejected").split(":")[0]] += 1
+        else:
+            kept.append(c)
+    return kept, why

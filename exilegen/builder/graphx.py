@@ -309,8 +309,11 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
     pool += rxmod.chains(g, cat, typed)
     # what the state graph cannot find (combos.py): the uniques the ladder builds a skill around
     kits, kit_info = combomod.kits(g, cat)
+    kits, why = combomod.buildable(kits, cat)
+    dropped = Counter(why)
     pool += kits
-    rule_chains = combomod.rules(g, cat)
+    rule_chains, why = combomod.buildable(combomod.rules(g, cat), cat)
+    dropped += why
     # weapons one set cannot hold (hands.py): a chain whose payoff would be on the swapped-out weapon is not a
     # chain, because a weapon's stats and buffs are gone after the swap. One that only needs the second set for a
     # helper skill stays, marked.
@@ -327,6 +330,8 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
     rule_chains = [c for c in rule_chains if not (handsmod.check(c, cat) or {}).get("lost")]
     pool += rule_chains
     stacked += combomod.stacks(g, cat, pool, around="rule", skip={c["id"] for c in stacked}, per_main=2)
+    stacked, why = combomod.buildable(stacked, cat)
+    kit_info["not_buildable"] = dict(dropped + why)
     for c in stacked:
         swap = handsmod.check(c, cat)
         if swap and swap["lost"]:
@@ -373,6 +378,13 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
             c["predicted"] = chainfit.predict(model, c)
         if scores and c["id"] in scores:
             c["measured"] = scores[c["id"]]
+    if scores:           # a combo that measures below its best part adds nothing to that part
+        for c in pool:
+            parts = [scores.get(p["id"]) or {} for p in (c.get("combo") or {}).get("chains") or []]
+            best = max((p.get("gain_credited") for p in parts if p.get("gain_credited") is not None), default=None)
+            mine = (c.get("measured") or {}).get("gain_credited")
+            if best is not None and mine is not None:
+                c["combo"] = dict(c["combo"], best_part_gain=best, beats_parts=mine > best)
     if scores and req.rank_by == "measured":
         # measured gain first (credited with the chain's own states), then built ones without a baseline, then the rest
         def key(c):
@@ -393,6 +405,9 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
         d = checker.doubts(c) + edgesmod.chain_doubts(g, typed, c) + (rxmod.doubts(c) if c.get("reaction") else [])
         if c.get("weapon_swap"):
             d = d + [c["weapon_swap"]["why"]]
+        if (c.get("combo") or {}).get("beats_parts") is False:
+            d = d + [f"Measured below its best part alone ({c['measured']['gain_credited']:.2f} against "
+                     f"{c['combo']['best_part_gain']:.2f}): stacking did not help here."]
         if d:
             c["doubts"] = d
     if req.rank_by == "formula":
