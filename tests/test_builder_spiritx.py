@@ -147,7 +147,8 @@ def test_pick_respects_the_unlock_level():
 
 # ------------------------------------------------------------------------------------------------ chains
 def _first(pool, pred):
-    return next(c for c in pool if pred(c))
+    """The first single chain that fits: a combo holds several chains' tokens, so it would answer for any of them."""
+    return next(c for c in pool if c["kind"] != "combo" and pred(c))
 
 
 def test_a_herald_is_a_clearing_tool_for_attacks_with_a_martial_weapon(scorer, pool, cat):

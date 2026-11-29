@@ -47,6 +47,7 @@ from . import mechgraph
 from . import reactions as rxmod
 from . import chainfit
 from . import chainresults
+from . import combos as combomod
 from . import edges as edgesmod
 from . import hands as handsmod
 from . import leveling as levelmod
@@ -57,7 +58,7 @@ from . import tempo as tempomod
 
 FORMAT, VERSION = "exilegen-graph", 1
 BUDGET_TIERS = ("low", "mid", "high")
-CHAIN_KINDS = ("self_feed", "enabler", "graft", "bridge", "reaction")
+CHAIN_KINDS = ("self_feed", "enabler", "graft", "bridge", "reaction", "kit", "combo")
 CONSTRAINT_TYPES = ("one_button", "no_cast", "no_minions", "max_manual_skills", "require_gem", "forbid_gem",
                     "require_unique", "forbid_unique", "require_keystone", "forbid_keystone")
 DMG = ("Physical", "Fire", "Cold", "Lightning", "Chaos")
@@ -306,6 +307,9 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
     typed = edgesmod.typed(g)          # every link read again against stat ids and PoB tags (edges.py)
     # chain reactions: a meta gem turns an event of the main skill into a second spell (reactions.py)
     pool += rxmod.chains(g, cat, typed)
+    # what the state graph cannot find (combos.py): the uniques the ladder builds a skill around
+    kits, kit_info = combomod.kits(g, cat)
+    pool += kits
     # weapons one set cannot hold (hands.py): a chain whose payoff would be on the swapped-out weapon is not a
     # chain, because a weapon's stats and buffs are gone after the swap. One that only needs the second set for a
     # helper skill stays, marked.
@@ -317,6 +321,14 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
             n_lost += 1
         elif swap:
             c["weapon_swap"] = swap
+    # ... and two or three chains of one skill stacked into one build, from the chains that survived
+    for c in combomod.stacks(g, cat, pool):
+        swap = handsmod.check(c, cat)
+        if swap and swap["lost"]:
+            continue
+        if swap:
+            c["weapon_swap"] = swap
+        pool.append(c)
     tempo = tempomod.load()
     lvl = levelmod.load()
     lvl_cfg, _ = levelmod.config(req.leveling_config)
@@ -405,6 +417,10 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
             nodes.append({"id": "token:" + t, "kind": "token", "name": "cast by " + t.split(":", 1)[1], "group": "cast",
                           "spec": 0.0, "verified": False, "switchable": False})
             continue
+        if t.startswith("ladder:"):        # a ladder kit: evidence is co-occurrence, not a state
+            nodes.append({"id": "token:" + t, "kind": "token", "name": "ladder " + t.split(":", 1)[1], "group": "ladder",
+                          "spec": 0.0, "verified": False, "switchable": False})
+            continue
         reg = statesmod.for_token(t)
         prim = reg["states"][0] if reg["states"] else {}
         # additive: who holds the state, its family, whether PoB calculates it and whether scoring can switch it on
@@ -426,6 +442,7 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
                         if scores else {}),
                      **({"fitted": {"chains": model["n"], **model.get("held_out", {})}} if model else {}),
                      "by_kind": dict(Counter(c["kind"] for c in chains)),
+                     "ladder_kits": kit_info,
                      "spirit": spiritx.info(req, lvl_cfg, sp_gems),
                      "support_names": supportgems.names(), "lineage_supports": supportgems.lineage_names()}}
 
