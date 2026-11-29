@@ -385,7 +385,12 @@ class _Synth:
         us = [{"name": u} if isinstance(u, str) else dict(u) for u in sk.uniques or []]
         # a sceptre unique beside another weapon unique sits in the off-hand, so it is equipped after it
         us.sort(key=lambda u: "sceptre" in str(u.get("weapon_class") or u.get("base_type") or "").lower())
+        # a quiver only fits beside a bow, so it goes last, and when no unique holds the main hand a bow is made first
+        quiver = {u["name"]: (self.gp.find_unique(u["name"]) or {}).get("type") == "Quiver" for u in us}
+        us.sort(key=lambda u: quiver[u["name"]])
         for u in us:
+            if quiver[u["name"]] and "Weapon 1" not in self.gp.taken:
+                self._bow_for_quiver(u["name"])
             got = self.gp.equip_unique(u["name"], u.get("slot"), u.get("variant"))
             if got is None:
                 raise SynthError(f"unique {u['name']!r} could not be equipped")
@@ -396,6 +401,17 @@ class _Synth:
                     self._top_granted_level(f"Item:{int(it['id'])}:")
         except Exception as ex:          # noqa: BLE001
             self.note(f"granted skill levels kept: {str(ex)[:100]}")
+
+    def _bow_for_quiver(self, name: str) -> None:
+        """PoB refuses a quiver while the main hand holds no bow ("does not fit Weapon 2")."""
+        from .gear import templates, weapon_spec
+        spec = weapon_spec("Bow")
+        base = self.gp.pick_base(spec["type"], templates()["weapon_pick"].get(spec["type"], "weapon")) if spec else None
+        if base is None or self.gp.craft("Weapon 1", spec["type"], base, "weapon") is None:
+            self.note(f"no bow could be made for the quiver {name}")
+            return
+        self.gp.two_handed = True
+        self.note(f"bow {base['name']} made first: the quiver {name} needs one in the main hand")
 
     def make_gear(self):
         sk = self.sk
