@@ -111,8 +111,7 @@ def kits(g, cat: catmod.Catalog | None = None) -> tuple[list[dict], dict]:
             if "unique:" + r["name"] not in g.entities:
                 missing[r["name"]] += r["n"]
         strong = [r for r in strong if "unique:" + r["name"] in g.entities
-                  and g._legal([g.entities["unique:" + r["name"]]], main)
-                  and (cat.uniques.get(r["name"]) or {}).get("slot") != "Jewel"]      # the builder cannot socket jewels yet
+                  and g._legal([g.entities["unique:" + r["name"]]], main)]
         if not strong:
             continue
         kit = [strong[0]]

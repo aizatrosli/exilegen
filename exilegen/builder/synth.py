@@ -386,7 +386,11 @@ class _Synth:
         # a sceptre unique beside another weapon unique sits in the off-hand, so it is equipped after it
         us.sort(key=lambda u: "sceptre" in str(u.get("weapon_class") or u.get("base_type") or "").lower())
         # a quiver only fits beside a bow, so it goes last, and when no unique holds the main hand a bow is made first
-        quiver = {u["name"]: (self.gp.find_unique(u["name"]) or {}).get("type") == "Quiver" for u in us}
+        kind = {u["name"]: (self.gp.find_unique(u["name"]) or {}).get("type") for u in us}
+        quiver = {n: t == "Quiver" for n, t in kind.items()}
+        # a jewel sits in a socket of the passive tree: it is placed by the tree step, which also paths to the socket
+        self.jewel_uniques = [u for u in us if kind[u["name"]] == "Jewel"]
+        us = [u for u in us if kind[u["name"]] != "Jewel"]
         us.sort(key=lambda u: quiver[u["name"]])
         for u in us:
             if quiver[u["name"]] and "Weapon 1" not in self.gp.taken:
@@ -401,6 +405,38 @@ class _Synth:
                     self._top_granted_level(f"Item:{int(it['id'])}:")
         except Exception as ex:          # noqa: BLE001
             self.note(f"granted skill levels kept: {str(ex)[:100]}")
+
+    def _socket_jewels(self) -> list[int]:
+        """Each jewel unique goes into the nearest free jewel socket, and the path to that socket is committed and
+        pinned: PoB equips a jewel into any socket, but it does nothing until the socket itself is allocated, and
+        the tree step only keeps a socket that is. -> the socket node ids."""
+        pins = []
+        for u in getattr(self, "jewel_uniques", None) or []:
+            row = self.gp.find_unique(u["name"])
+            tv = self.e.tree(frontier=True, max_dist=60)
+            nodes = tv.get("nodes") or {}
+            free = sorted((f for f in tv.get("frontier") or []
+                           if (nodes.get(str(f["id"])) or {}).get("kind") == "jewel" and f"Jewel {f['id']}" not in self.gp.taken),
+                          key=lambda f: (f.get("dist") or len(f["path"]), f["id"]))
+            got = None
+            for f in free[:3]:
+                p = {"name": row["name"], "slotName": f"Jewel {f['id']}"}
+                if u.get("variant") is not None:
+                    p["variant"] = u["variant"]
+                try:
+                    self.e.raw("item_db_equip", p)
+                except Exception as ex:          # noqa: BLE001
+                    self.note(f"jewel {row['name']} in socket {f['id']}: {str(ex)[:120]}")
+                    continue
+                self.ctx.commit({"add_nodes": list(f["path"])}, label=f"jewel socket for {u['name']}")
+                self.gp.taken[f"Jewel {f['id']}"] = f"unique:{row['name']}"
+                got = int(f["id"])
+                self.note(f"jewel {row['name']} -> socket {got} ({len(f['path'])} points)")
+                break
+            if got is None:
+                raise SynthError(f"unique {u['name']!r} could not be equipped")
+            pins.append(got)
+        return pins
 
     def _bow_for_quiver(self, name: str) -> None:
         """PoB refuses a quiver while the main hand holds no bow ("does not fit Weapon 2")."""
@@ -813,6 +849,7 @@ class _Synth:
                 pins.append(int(f["id"]))
             if pins:
                 self.note(f"keystones pinned: {', '.join(self.sk.keystones)} -> {_short(ctx.current)}")
+        pins += self._socket_jewels()
         pts = e.summary().get("points") or {}
         avail = int(pts.get("available") or 0)
         alloc = e.tree(frontier=False).get("allocated") or []
