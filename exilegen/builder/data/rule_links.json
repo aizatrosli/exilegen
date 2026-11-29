@@ -1,0 +1,40 @@
+{
+ "notes": "Links the state graph has no word for (combos.py). A 'skill' rule: a main skill has the property (types, description, stat ids, cooldown) and a unique, keystone or notable line pays off on it. A 'pair' rule: one unique makes what another unique's line pays off on (an item class, a cost paid in Life). spec is how telling the link is (0 to 1), as the graph's token specificity. 'payoff' overrides the strength read from the line. Regexes are case-insensitive.",
+ "skill": [
+  {"token": "pierce", "say": "pierces", "spec": 0.8,
+   "consumer": "each time they have Pierced|if they Pierced at least|have Pierced a target|Pierce all targets after Forking",
+   "skill": {"types_all": ["Projectile"], "text": "pierc"}},
+  {"token": "cooldown", "say": "has a long cooldown", "spec": 0.7,
+   "consumer": "seconds to Cooldown|increased Cooldown Recovery Rate",
+   "skill": {"cooldown_min": 2.0, "types_none": ["Persistent", "Warcry"]}},
+  {"token": "wind", "say": "is a Wind skill that Elemental Ground boosts", "spec": 0.9, "payoff": 1.0,
+   "consumer": "^Wind Skills which can be boosted",
+   "skill": {"types_all": ["Wind"]}},
+  {"token": "arrow", "say": "fires arrows", "spec": 0.5,
+   "consumer": "^Arrows (?:Fork|Return)|additional Arrow|^Each Arrow fired",
+   "skill": {"types_all": ["Bow", "Projectile"]}},
+  {"token": "chain:attack", "say": "is an attack whose projectiles can chain", "spec": 0.6, "payoff": 1.0,
+   "consumer": "^Attacks Chain \\d+ additional times",
+   "skill": {"types_all": ["Attack", "Projectile"], "types_none": ["CannotChain"]}},
+  {"token": "chain:lightning", "say": "is a Lightning skill that chains", "spec": 0.7, "payoff": 1.0,
+   "consumer": "^Lightning Skills Chain \\+\\d+ times",
+   "skill": {"types_all": ["Lightning", "Chains"]}},
+  {"token": "companion", "say": "fights beside a Companion", "spec": 0.8,
+   "consumer": "^Companions deal|any number of Companions|two Companions of different types",
+   "skill": {"types_any": ["CreatesCompanion", "Companion"]}},
+  {"token": "grenade", "say": "is a Grenade skill", "spec": 0.8,
+   "consumer": "use a Grenade Skill",
+   "skill": {"types_all": ["Grenade"]}}
+ ],
+ "gem_level": {"token": "level", "spec": 0.45, "min_levels": 2,
+  "consumer": "^\\+\\(?(\\d+)(?:-(\\d+))?\\)? to Level of all ([A-Z][a-z]+(?: [A-Z][a-z]+)?) Skills$"},
+ "pair": [
+  {"token": "item:Quiver", "say": "the equipped quiver", "spec": 0.9, "payoff": 1.0,
+   "consumer": "increased bonuses gained from Equipped Quiver",
+   "producer": {"base_type": "Quiver"}, "or_skill": {"types_all": ["Bow", "Attack"]}},
+  {"token": "life_cost", "say": "a cost paid in Life", "spec": 0.8, "payoff": 1.0,
+   "consumer": "^Spells which cost Life|per \\d+ Life Cost",
+   "producer": {"line": "Costs? Converted to Life Costs?|as Extra Life Cost|^Skills Cost Life"},
+   "skill": {"types_all": ["Spell", "Damage"]}}
+ ]
+}

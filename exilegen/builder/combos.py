@@ -11,6 +11,9 @@ pairings was in the pool. Two additions, both made after the graph's own chains 
           skills: evidence is co-occurrence, not a parsed sentence. One chain holds the whole kit when its
           uniques are also worn together and fit one set of slots; each strong unique also gets a chain of its
           own, so a build can show what the single item adds.
+  rule    a link the graph has no word for (data/rule_links.json): a main skill that pierces with a unique that
+          pays "for each time they have Pierced", a bow that multiplies its quiver, "+3 to Level of all Spell
+          Skills" on a spell. The sentence is still the evidence; only the vocabulary is new.
   combo   two or three chains of one main skill stacked into one build, when their parts fit together (slots,
           weapon, one ascendancy) and each brings a part and a mechanism the others do not.
 
@@ -20,13 +23,19 @@ the chain's uniques, keystones, ascendancy notables and helper skills.
 """
 from __future__ import annotations
 
-import math
+import json
+import os
+import re
 from collections import Counter
 
 from . import catalog as catmod
-from .mechgraph import Link
+from . import tempo as tempomod
+from .mechgraph import Link, _payoff
 
-KIT, COMBO = "kit", "combo"
+KIT, COMBO, RULE = "kit", "combo", "rule"
+RULES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "rule_links.json")
+RULE_MAINS_PER_PAYOFF = 4   # main skills one rule line is paired with
+RULES_PER_MAIN = 4
 
 MIN_N = 5               # builds wearing the unique with the skill
 MIN_LIFT = 3.0          # times more often with this skill than on the whole ladder
@@ -159,13 +168,16 @@ def _join(xs: list[str]) -> str:
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
-def stacks(g, cat: catmod.Catalog | None, pool: list[dict]) -> list[dict]:
+def stacks(g, cat: catmod.Catalog | None, pool: list[dict], around: str | None = None, skip: set | None = None,
+           per_main: int = COMBOS_PER_MAIN) -> list[dict]:
     """Combos: for each main skill, its best chains stacked while every added chain brings a new part and a new
-    mechanism and the whole still fits one character."""
+    mechanism and the whole still fits one character. With `around`, every combo starts from a chain of that
+    kind (whatever its score) and the chains of that kind are otherwise left out: a second pass that leaves the
+    first pass's combos, and their ids, as they were."""
     cat = cat or g.cat
     by_main: dict[str, list[dict]] = {}
     for c in pool:
-        if c.get("reaction") or c["kind"] == COMBO or c.get("score", 0) < MIN_PART_SCORE:
+        if c.get("reaction") or c["kind"] == COMBO or (c.get("score", 0) < MIN_PART_SCORE and c["kind"] != around):
             continue
         if any(k not in g.entities for k in c["path"]):
             continue
@@ -174,9 +186,10 @@ def stacks(g, cat: catmod.Catalog | None, pool: list[dict]) -> list[dict]:
     for mid in sorted(by_main):
         main = cat.skills[mid]
         cs = sorted(by_main[mid], key=lambda c: (-c["score"], c["id"]))
+        bases = [c for c in cs if c["kind"] == around] if around else cs
         made = 0
-        for base in cs[:BASES_PER_MAIN]:
-            if made >= COMBOS_PER_MAIN:
+        for base in bases[:BASES_PER_MAIN]:
+            if made >= per_main:
                 break
             parts = [base]
             for c in cs:
@@ -191,7 +204,10 @@ def stacks(g, cat: catmod.Catalog | None, pool: list[dict]) -> list[dict]:
             if key in seen:
                 continue
             seen.add(key)
-            out.append(_stack(g, main, parts))
+            d = _stack(g, main, parts)
+            if skip and d["id"] in skip:
+                continue
+            out.append(d)
             made += 1
     out.sort(key=lambda d: (-d["score"], d["id"]))
     return out
@@ -234,3 +250,158 @@ def _stack(g, main: dict, parts: list[dict]) -> dict:
 
 def say(tok: str) -> str:
     return "what the ladder pairs with " + tok.split(":", 1)[1]
+
+
+# ------------------------------------------------------------------------------------------------ rule links
+def load_rules(path: str = RULES_PATH) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def skill_fits(s: dict, want: dict | None, tempo: dict | None = None) -> bool:
+    if not want:
+        return True
+    types = set(s.get("types") or [])
+    if not set(want.get("types_all") or []) <= types or set(want.get("types_none") or []) & types:
+        return False
+    if want.get("types_any") and not set(want["types_any"]) & types:
+        return False
+    if want.get("text"):
+        rx = re.compile(want["text"], re.I)
+        if not rx.search(s.get("description") or "") and not any(rx.search(x) for x in s.get("stat_ids") or []):
+            return False
+    if want.get("cooldown_min") is not None:
+        if ((tempo or {}).get(s["id"]) or {}).get("cooldown", 0.0) < want["cooldown_min"]:
+            return False
+    return True
+
+
+def _payers(g, rx: re.Pattern):
+    """(entity, line) of every unique, keystone or notable with a line the pattern reads."""
+    for e in sorted(g.entities.values(), key=lambda e: e.key):
+        if e.kind not in ("unique", "keystone", "asc"):
+            continue
+        src = (g.cat.uniques.get(e.name) or {}).get("lines") if e.kind == "unique" else e.meta.get("lines")
+        lines = [l for l in src or [] if rx.search(l)]
+        if lines:           # the line that pays most, and of two alike the one not tied to attacks
+            yield e, max(lines, key=lambda l: (_payoff(l), "Attack" not in l))
+
+
+LEVEL_WORDS = {"Elemental": ("Fire", "Cold", "Lightning")}
+
+
+def _level_fits(s: dict, words: list[str]) -> bool:
+    types = set(s.get("types") or []) | set(s.get("damage_types") or [])
+    return all((set(LEVEL_WORDS[w]) & types) if w in LEVEL_WORDS else (w in types) for w in words)
+
+
+def rules(g, cat: catmod.Catalog | None = None, data: dict | None = None) -> list[dict]:
+    cat, data = cat or g.cat, data or load_rules()
+    tempo = tempomod.load()
+    tempo = tempo.get("skills", tempo) if isinstance(tempo, dict) else {}
+    mains = sorted(((e, cat.skills[e.meta["skill"]]) for e in g.entities.values()
+                    if e.kind == "skill" and e.meta.get("skill") in cat.skills), key=lambda x: x[0].key)
+    dmg = [(e, s) for e, s in mains if ("Damage" in (s.get("types") or []) or s.get("damage_types"))
+           and not {"Persistent", "HasReservation", "Herald"} & set(s.get("types") or [])]
+    raw = []            # (fit, main, path, token, links, info)
+
+    def add(spec, pay, line, path, me, s, tok, info, made_line):
+        if not g._legal(path, s):
+            return
+        c = g.compat(Link(tok, 1.0, line, payoff=pay), s)
+        if c <= 0.2:
+            return
+        fit = spec * pay * c
+        raw.append((fit, s, path + [me], tok, [Link(tok, 1.0, made_line), Link(tok, 1.0, line, payoff=pay)], info))
+
+    for r in data.get("skill") or []:
+        rx = re.compile(r["consumer"], re.I)
+        fits = [(e, s) for e, s in dmg if skill_fits(s, r.get("skill"), tempo)]
+        for b, line in _payers(g, rx):
+            pay = r.get("payoff") or _payoff(line) or 0.6
+            for me, s in fits:
+                add(r["spec"], pay, line, [b], me, s, r["token"], {"rule": r["token"], "say": r["say"]},
+                    f"{s['name']} {r['say']}")
+    gl = data.get("gem_level")
+    if gl:
+        rx = re.compile(gl["consumer"])
+        for b, line in _payers(g, rx):
+            m = rx.search(line)
+            levels = (int(m.group(1)) + int(m.group(2) or m.group(1))) / 2.0
+            words = m.group(3).split()
+            if levels < gl.get("min_levels", 2):
+                continue
+            for me, s in dmg:
+                if not s.get("is_gem") or not _level_fits(s, words):
+                    continue
+                pay = min(1.0, (0.2 if "Spell" in s["types"] or "Minion" in s["types"] else 0.1) * levels)
+                tok = gl["token"] + ":" + " ".join(words)
+                kind = " ".join(words)
+                add(gl["spec"], pay, line, [b], me, s, tok, {"rule": "level", "say": f"is one of the {kind} skills"},
+                    f"{s['name']} is one of the {kind} skills and its damage grows with gem level")
+    for r in data.get("pair") or []:
+        rx = re.compile(r["consumer"], re.I)
+        want = r["producer"]
+        prx = re.compile(want["line"], re.I) if want.get("line") else None
+        makers = []
+        for e in sorted(g.entities.values(), key=lambda e: e.key):
+            u = cat.uniques.get(e.name) if e.kind == "unique" else None
+            if not u:
+                continue
+            if want.get("base_type") and u.get("base_type") == want["base_type"]:
+                makers.append((e, f"{e.name} is a {want['base_type']}"))
+            elif prx:
+                line = next((l for l in u.get("lines") or [] if prx.search(l)), None)
+                if line:
+                    makers.append((e, line))
+        fits = [(e, s) for e, s in dmg if skill_fits(s, r.get("skill"), tempo)]
+        # an item class is only worth multiplying for a skill the item already does something for: one that a
+        # rule above pairs with it, or one that uses its weapon
+        uses = {(x[2][0].key, x[1]["id"]) for x in raw if len(x[2]) == 2}
+        for b, line in _payers(g, rx):
+            pay = r.get("payoff") or _payoff(line) or 0.6
+            for a, made in makers:
+                if a is b:
+                    continue
+                for me, s in fits:
+                    if want.get("base_type") and (a.key, s["id"]) not in uses \
+                            and not (r.get("or_skill") and skill_fits(s, r["or_skill"], tempo)):
+                        continue
+                    add(r["spec"], pay, line, [a, b], me, s, r["token"], {"rule": r["token"], "say": r["say"]}, made)
+    raw.sort(key=lambda x: (-x[0], x[1]["id"], [p.key for p in x[2]]))
+    out = []
+    for fit, s, path, tok, links, info in raw:
+        d = g._chain(RULE, path, [tok], s, fit, links, {"rule": info})
+        names = [p.name for p in path[:-1]]
+        if len(names) == 1:
+            d["thesis"] = f"{links[0].line}, and {names[0]} pays for exactly that ('{links[1].line[:80]}')"
+        else:
+            d["thesis"] = (f"{names[0]} gives {info['say']} ('{links[0].line[:60]}'), which {names[1]} pays off on "
+                           f"('{links[1].line[:70]}') for {s['name']}")
+        out.append(d)
+    out.sort(key=lambda d: (-d["score"], d["id"]))
+    by_pay, by_main, kept = Counter(), Counter(), []
+    seen_pair = (_stats(cat)[1].get("unique_skill") or {})
+    for d in out:           # a pairing the ladder already plays is kept whatever the caps say
+        d["rule"] = dict(d["rule"], ladder=min((seen_pair.get(f"{u}||{d['main_name']}", 0) for u in d["uniques"]), default=0))
+    out.sort(key=lambda d: (d["rule"]["ladder"] < MIN_N, -d["score"], d["id"]))
+    for d in out:
+        pay = tuple(k for k in d["path"] if not k.startswith("skill:"))
+        if d["rule"]["ladder"] < MIN_N and (by_pay[pay] >= RULE_MAINS_PER_PAYOFF or by_main[d["main_skill"]] >= RULES_PER_MAIN):
+            continue
+        by_pay[pay] += 1
+        by_main[d["main_skill"]] += 1
+        kept.append(d)
+    kept.sort(key=lambda d: (-d["score"], d["id"]))
+    # the links are entered on the entities last, for the chains that were kept: the graph view draws them
+    for d in kept:
+        tok = d["tokens"][0]
+        ents = [g.entities[k] for k in d["path"]]
+        ev = d["evidence"]
+        if len(ents) == 2:
+            ents[1].add("p", Link(tok, 1.0, ev[0]))
+            ents[0].add("c", Link(tok, 1.0, ev[1], payoff=1.0))
+        else:
+            ents[0].add("p", Link(tok, 1.0, ev[0]))
+            ents[1].add("c", Link(tok, 1.0, ev[1], payoff=1.0))
+    return kept

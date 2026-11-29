@@ -65,4 +65,31 @@ def test_the_older_chains_keep_their_ids_and_the_missing_items_are_named(mech):
     assert mech["info"]["by_kind"]["reaction"] >= 100 and mech["info"]["by_kind"]["self_feed"] >= 300
     missing = {m["name"] for m in mech["info"]["ladder_kits"]["missing"]}
     assert "Against the Darkness" in missing
-    assert "kit" in graphx.CHAIN_KINDS and "combo" in graphx.CHAIN_KINDS
+    assert {"kit", "combo", "rule"} <= set(graphx.CHAIN_KINDS)
+
+
+def test_rule_links_read_what_the_state_graph_has_no_word_for(mech):
+    rules = _of(mech, "rule")
+    pairs = {(c["main_name"], tuple(c["uniques"])) for c in rules}
+    assert ("Frostbolt", ("Drillneck",)) in pairs                    # a spell that pierces, with a quiver that counts pierces
+    assert ("Frostbolt", ("Drillneck", "Widowhail")) in pairs        # ... and the bow that multiplies the quiver
+    assert ("Ice Shot", ("Cadiro's Gambit",)) in pairs
+    toks = {c["tokens"][0] for c in rules}
+    assert {"pierce", "cooldown", "item:Quiver", "wind", "arrow", "life_cost"} <= toks and any(t.startswith("level:") for t in toks)
+    for c in rules:
+        assert len(c["evidence"]) == 2 and c["uniques"] and c["rule"]["say"]
+        assert not c["main_name"].startswith("Herald")
+    # a quiver is multiplied only for a skill that uses it: a bow attack, or one a rule already pairs with it
+    for c in rules:
+        if c["tokens"] == ["item:Quiver"]:
+            assert "Widowhail" in c["uniques"]
+    assert any(n["id"] == "token:pierce" and n["group"] == "rule" for n in mech["nodes"])
+
+
+def test_rule_combos_are_added_without_changing_the_others(cat, mech):
+    cs = _of(mech, "combo")
+    with_rule = [c for c in cs if any(p["kind"] == "rule" for p in c["combo"]["chains"])]
+    assert len(with_rule) >= 20 and len(cs) - len(with_rule) >= 100
+    assert combos.skill_fits({"id": "x", "types": ["Projectile"], "description": "Pierces enemies", "stat_ids": []},
+                             {"types_all": ["Projectile"], "text": "pierc"})
+    assert not combos.skill_fits({"id": "x", "types": ["Spell"], "description": "", "stat_ids": []}, {"cooldown_min": 2.0}, {})

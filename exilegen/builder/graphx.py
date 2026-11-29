@@ -58,7 +58,7 @@ from . import tempo as tempomod
 
 FORMAT, VERSION = "exilegen-graph", 1
 BUDGET_TIERS = ("low", "mid", "high")
-CHAIN_KINDS = ("self_feed", "enabler", "graft", "bridge", "reaction", "kit", "combo")
+CHAIN_KINDS = ("self_feed", "enabler", "graft", "bridge", "reaction", "kit", "combo", "rule")
 CONSTRAINT_TYPES = ("one_button", "no_cast", "no_minions", "max_manual_skills", "require_gem", "forbid_gem",
                     "require_unique", "forbid_unique", "require_keystone", "forbid_keystone")
 DMG = ("Physical", "Fire", "Cold", "Lightning", "Chaos")
@@ -310,6 +310,7 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
     # what the state graph cannot find (combos.py): the uniques the ladder builds a skill around
     kits, kit_info = combomod.kits(g, cat)
     pool += kits
+    rule_chains = combomod.rules(g, cat)
     # weapons one set cannot hold (hands.py): a chain whose payoff would be on the swapped-out weapon is not a
     # chain, because a weapon's stats and buffs are gone after the swap. One that only needs the second set for a
     # helper skill stays, marked.
@@ -322,7 +323,11 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
         elif swap:
             c["weapon_swap"] = swap
     # ... and two or three chains of one skill stacked into one build, from the chains that survived
-    for c in combomod.stacks(g, cat, pool):
+    stacked = combomod.stacks(g, cat, pool)
+    rule_chains = [c for c in rule_chains if not (handsmod.check(c, cat) or {}).get("lost")]
+    pool += rule_chains
+    stacked += combomod.stacks(g, cat, pool, around="rule", skip={c["id"] for c in stacked}, per_main=2)
+    for c in stacked:
         swap = handsmod.check(c, cat)
         if swap and swap["lost"]:
             continue
@@ -412,9 +417,14 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
                                   "t": "token:" + tok if side == "produces" else k,
                                   "type": side, "w": round(l.weight if side == "produces" else max(l.payoff, 0.2), 2),
                                   "line": l.line[:200], **extra})
+    rule_tokens = {t for c in chains if c["kind"] == "rule" for t in c["tokens"]}
     for t in sorted(toks):
         if t.startswith("cast:"):          # a meta gem casting its socketed spell: not a state, nothing PoB knows
             nodes.append({"id": "token:" + t, "kind": "token", "name": "cast by " + t.split(":", 1)[1], "group": "cast",
+                          "spec": 0.0, "verified": False, "switchable": False})
+            continue
+        if t in rule_tokens:               # a rule link: a property of the skill or an item class, not a state
+            nodes.append({"id": "token:" + t, "kind": "token", "name": t.split(":", 1)[-1], "group": "rule",
                           "spec": 0.0, "verified": False, "switchable": False})
             continue
         if t.startswith("ladder:"):        # a ladder kit: evidence is co-occurrence, not a state
