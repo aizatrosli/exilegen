@@ -325,6 +325,8 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
             n_lost += 1
         elif swap:
             c["weapon_swap"] = swap
+    # a chain no build skeleton can be made of (weapon or slot clash, a dropped unique) would fail in every run
+    pool, base_why = combomod.buildable(pool, cat)
     # ... and two or three chains of one skill stacked into one build, from the chains that survived
     stacked = combomod.stacks(g, cat, pool)
     rule_chains = [c for c in rule_chains if not (handsmod.check(c, cat) or {}).get("lost")]
@@ -332,6 +334,7 @@ def mechanics(cat: catmod.Catalog, req: Requirements, scores: dict | None = None
     stacked += combomod.stacks(g, cat, pool, around="rule", skip={c["id"] for c in stacked}, per_main=2)
     stacked, why = combomod.buildable(stacked, cat)
     kit_info["not_buildable"] = dict(dropped + why)
+    kit_info["not_buildable_base"] = dict(base_why)
     for c in stacked:
         swap = handsmod.check(c, cat)
         if swap and swap["lost"]:

@@ -228,6 +228,12 @@ class Scorer:
         if dps_raw > 0 and eres.dps_raw > 0.5 * dps_raw and not eres.spells:
             flags.append("unverified:triggered_dps_without_energy")
 
+        if dps_raw <= 0:
+            # PoB computes no damage for the main skill (a buff, a skill it does not model): the rest of the
+            # score would rank a build that cannot kill anything
+            violations.append({"rule": "damage", "entry": "no_damage", "shortfall": 1.0,
+                               "detail": "the main skill deals no damage PoB can compute"})
+
         # 7. objective
         ehp = bv.num("ehp", None)
         terms = {"dps": math.log(dps_honest + 1.0)}
@@ -249,7 +255,7 @@ class Scorer:
         if utility.get("aoe_mult", 1.0) != 1.0:
             terms["aoe"] = _w(self.weights, "aoe", profile) * _safe_log(utility["aoe_mult"], 0.1)
         clear, cond, credited = main_support_credit(bv, profile)
-        if clear != 1.0:
+        if clear != 1.0 and dps_honest > 0:      # clearing faster with a skill that deals nothing is worth nothing
             terms["clear"] = float(support_credit().get("clear_weight", 0.3)) * _safe_log(clear, 0.1)
             utility["clear_mult"] = clear
         if cond != 1.0 and dps_honest > 0:

@@ -407,6 +407,10 @@ def rules(g, cat: catmod.Catalog | None = None, data: dict | None = None) -> lis
     return kept
 
 
+def _worn(sk) -> set:
+    return {u["name"] if isinstance(u, dict) else u for u in (getattr(sk, "uniques", None) or [])}
+
+
 def buildable(chains: list[dict], cat: catmod.Catalog, seed: int = 7) -> tuple[list[dict], Counter]:
     """The chains a build skeleton can be made of, and why the others were dropped. The graph's own legality
     check knows slots and one ascendancy; the skeleton also knows which weapon the skill ends up with (a quiver
@@ -416,8 +420,13 @@ def buildable(chains: list[dict], cat: catmod.Catalog, seed: int = 7) -> tuple[l
     gen = Generator(cat, chains=[])
     kept, why = [], Counter()
     for c in chains:
-        if gen._src_mechanics_graph(random.Random(f"{seed}:{c['id']}"), [], chain=c) is None:
+        sk = gen._src_mechanics_graph(random.Random(f"{seed}:{c['id']}"), [], chain=c)
+        if sk is None:
             why[(gen.last_reject or "rejected").split(":")[0]] += 1
+        elif set(c["uniques"]) - _worn(sk):
+            # the skeleton holds three uniques and puts the one that grants the skill first: a chain that then
+            # loses one of its own would be built, and scored, as a different chain
+            why["a chain unique does not fit beside the one that grants the skill"] += 1
         else:
             kept.append(c)
     return kept, why

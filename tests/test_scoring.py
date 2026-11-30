@@ -413,6 +413,12 @@ class TestScorer(unittest.TestCase):
         self.assertEqual(r["dps_honest"], 0)
         self.assertIn("explain", r)
 
+    def test_a_main_skill_without_damage_is_not_a_build(self):
+        s = Scorer(registry=REG, profiles=PINNACLE20)
+        self.assertTrue(any(v["entry"] == "no_damage" for v in s.score({})["violations"]))
+        r = s.score(synthetic(ICE_SHOT, [], {}))
+        self.assertFalse(any(v["entry"] == "no_damage" for v in r["violations"]))
+
     def test_corpus_record_end_to_end(self):
         s = Scorer(profile="pinnacle_v1", constraints=["one_button"], registry=REG, profiles=PINNACLE20)
         r = s.score(BuildView.from_corpus(CORP[563], "pinnacle_locked"))     # Detonate Dead main skill

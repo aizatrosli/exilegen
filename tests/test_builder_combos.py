@@ -89,7 +89,13 @@ def test_rule_links_read_what_the_state_graph_has_no_word_for(mech):
 def test_rule_combos_are_added_without_changing_the_others(cat, mech):
     cs = _of(mech, "combo")
     with_rule = [c for c in cs if any(p["kind"] == "rule" for p in c["combo"]["chains"])]
-    assert len(with_rule) >= 20 and len(cs) - len(with_rule) >= 100
+    assert len(with_rule) >= 20 and len(cs) - len(with_rule) >= 90
     assert combos.skill_fits({"id": "x", "types": ["Projectile"], "description": "Pierces enemies", "stat_ids": []},
                              {"types_all": ["Projectile"], "text": "pierc"})
     assert not combos.skill_fits({"id": "x", "types": ["Spell"], "description": "", "stat_ids": []}, {"cooldown_min": 2.0}, {})
+
+
+def test_every_chain_in_the_pool_can_be_made_into_a_skeleton(cat, mech):
+    kept, why = combos.buildable(mech["chains"], cat)
+    assert len(kept) == len(mech["chains"]) and not why
+    assert sum(mech["info"]["ladder_kits"]["not_buildable_base"].values()) > 100    # ... and the dropped are counted
