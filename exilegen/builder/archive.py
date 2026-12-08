@@ -37,6 +37,8 @@ import time
 from dataclasses import asdict, is_dataclass
 from typing import Any
 
+from exilegen import patch
+
 from .contracts import BuildResult, Skeleton, main_skill_matches
 
 CORPUS_OVERVIEW = "/mnt/project-files/corpus/poe2/overview.json"
@@ -641,13 +643,21 @@ class Archive:
             result.descriptor = describe(result, self._corpus)
         sk = result.skeleton
         doc = primary_doc(result.stats)
+        score = slim_score(result.score)
+        audit = getattr(result, "tree_audit", None) or {}
+        pre = patch.record_flags(sk.to_dict(), doc, audit, slim_skills(result.skills)) if result.ok else []
+        if pre and isinstance(score, dict):
+            # pre-1.0 builds rank as unverified (tier 1): kept, not dropped (docs/patch-1.0.md)
+            score["flags"] = list(score.get("flags") or []) + [f for f in pre if f not in (score.get("flags") or [])]
         return {
+            "patch": {"rules": patch.game_rules(), "tree_version": audit.get("tree_version") or patch.data_tree_version(),
+                      "flags": pre, "tree_audit": {k: v for k, v in audit.items() if k != "tree_version"}},
             "uid": f"{sk.id}",
             "t": time.time(),
             "skeleton": sk.to_dict(),
             "ok": bool(result.ok),
             "code": result.code,
-            "score": slim_score(result.score),
+            "score": score,
             "descriptor": result.descriptor,
             "cell": cell_key(result.descriptor, self.axes),
             "axes": list(self.axes),
@@ -693,6 +703,13 @@ class Archive:
                 rec["axes"] = list(self.axes)
             except Exception:  # noqa: BLE001 - keep the stored descriptor
                 pass
+        if not fresh and "patch" not in rec and rec.get("ok") and isinstance(rec.get("score"), dict):
+            # a record from before the 1.0 rules: flag what its skeleton and stats show (no tree audit)
+            pre = patch.record_flags(rec.get("skeleton") or {}, primary_doc(rec.get("stats")), None, rec.get("skills"))
+            if pre:
+                fl = list(rec["score"].get("flags") or [])
+                rec["score"]["flags"] = fl + [f for f in pre if f not in fl]
+            rec["patch"] = {"rules": patch.game_rules(), "tree_version": "0_5", "flags": pre, "replayed": True}
         self.records[uid] = rec
         self.seen.add(uid)
         self.n += 1

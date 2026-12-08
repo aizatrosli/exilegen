@@ -16,6 +16,12 @@ from exilegen.scoring import floors as F
 from exilegen.scoring import constraints as C
 from exilegen.scoring.adapter import doc_from_poc, energy_from_poc
 from exilegen.scoring.profiles import Profiles
+from unittest import mock
+
+
+def _rules(v):
+    """Run a test body under the given game rules (EXG_GAME_RULES)."""
+    return mock.patch.dict(os.environ, {"EXG_GAME_RULES": v})
 
 FX = os.path.join(os.path.dirname(__file__), "fixtures", "scoring")
 CORPUS = "/mnt/project-files/corpus/poe2/evaluated.jsonl"
@@ -356,14 +362,23 @@ class TestEnergy(unittest.TestCase):
         self.assertAlmostEqual(res.spells[0].energy_rate, 4 * 0.5 * 20 * 0.25 / 100)   # 0.1 triggers/s
         self.assertFalse(any("threshold_unknown" in f for f in res.flags))
 
-    def test_crit_energy_threshold_share_is_uncapped(self):
-        # wiki: 10x threshold hit = 10x energy; no cap
+    def test_crit_energy_threshold_share_is_uncapped_in_0_5(self):
+        # wiki (0.5): 10x threshold hit = 10x energy; no cap
         g = self._coc({"hits_per_sec": 0.5, "crit": 0.1, "critHit": 500000, "enemyAilmentThreshold": 100000})
-        res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
+        with _rules("0.5"):
+            res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
         self.assertAlmostEqual(res.spells[0].energy_rate, 0.05 * 20 * 5 / 100)       # 0.05 triggers/s
+
+    def test_crit_energy_threshold_share_is_capped_in_1_0(self):
+        # 1.0.0: the threshold share is capped at 100% (max base Energy per event = Monster Power)
+        g = self._coc({"hits_per_sec": 0.5, "crit": 0.1, "critHit": 500000, "enemyAilmentThreshold": 100000})
+        with _rules("1.0"):
+            res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
+        self.assertAlmostEqual(res.spells[0].energy_rate, 0.05 * 20 * 1 / 100)       # 0.01 triggers/s
 
     def test_one_trigger_per_hit(self):
         g = self._coc({"hits_per_sec": 1, "crit": 1.0, "critHit": 5000000, "enemyAilmentThreshold": 100000})
+        g["max_energy"] = 10                      # 20 energy per crit even with the 1.0 cap
         res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
         self.assertAlmostEqual(res.spells[0].energy_rate, 1.0)                       # 1 crit/s
         self.assertIn("energy:one_trigger_per_hit:2", res.flags)
@@ -403,9 +418,14 @@ class TestEnergy(unittest.TestCase):
              "feeder": {"hits_per_sec": 2, "shock": 0.5, "ignite": 0.5, "freeze": 0,
                         "fireHit": 50000, "enemyAilmentThreshold": 100000},
              "spells": [{"name": "Comet", "pob_rate": 1.0, "pob_dps": 1000}]}
-        res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
         shock = 2 * 0.5 * 1 * 20
-        ignite = 2 * 0.5 * 1 * 20 * (0.8 * 50000 / 100000)
+        with _rules("0.5"):
+            res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
+        ignite = 2 * 0.5 * 1 * 20 * (0.8 * 50000 / 100000)                # 0.5: Ignite = 80% of the hit (4 s)
+        self.assertAlmostEqual(res.spells[0].energy_rate, (shock + ignite) / 100)
+        with _rules("1.0"):
+            res = E.correct(BuildView({"energy": [g]}).energy_groups(), 20)
+        ignite = 2 * 0.5 * 1 * 20 * (1.0 * 50000 / 100000)                # 1.0: Ignite = 100% of the hit (5 s)
         self.assertAlmostEqual(res.spells[0].energy_rate, (shock + ignite) / 100)
 
     def test_mapping_rare_power_is_five(self):

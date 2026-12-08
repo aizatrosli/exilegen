@@ -24,6 +24,11 @@ Typed chains (every chain ends in the main skill's damage):
 Score = mechanical fit (token specificity x link strength x scope compatibility)
         x (0.25 + 0.75 * novelty), novelty = low corpus co-occurrence of the chain's parts (and low play
         share of the main skill). Top chains are exported to data/chains.json for skeletons.py.
+
+Game version (exilegen/patch.py, game_1_0.json "builder_rules"): under 1.0 rules a token's specificity is
+multiplied by its 1.0 weight (Bleed, Poison, Exposure, multi-consume Freeze up; crit and charges down;
+Volatility 0, so no chain runs through it), ascendancy notables removed in 1.0 leave the graph, and chains
+through a reworked notable score x REWORKED_FACTOR. Each chain lists why in "patch".
 """
 from __future__ import annotations
 
@@ -36,7 +41,11 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
+from exilegen import patch
+
 from . import catalog as catmod
+
+REWORKED_FACTOR = 0.6     # a chain through a notable reworked in 1.0: its 0.5 text may no longer hold
 
 # ---------------------------------------------------------------------------------------------- vocabulary
 STATE_RX: dict[str, str] = {
@@ -90,6 +99,7 @@ STATE_RX: dict[str, str] = {
     "stat:Mana": r"maximum mana",
     "stat:Spirit": r"\bspirit\b",
     "trigger": r"\btrigger",
+    "volatility": r"\bvolatil",
 }
 STATE_COMPILED = {k: re.compile(v, re.I) for k, v in STATE_RX.items()}
 # parsed ModParser tag var/stat -> token
@@ -370,10 +380,17 @@ class MechGraph:
         for k in cat.keystones.values():
             e = self._lines_entity(f"keystone:{k['name']}", "keystone", k["name"], k["stats"], {})
             self.entities[e.key] = e
+        self.dropped_1_0: list[str] = []
         for a in cat.ascendancies.values():
             for nd in a["notables"]:
-                e = self._lines_entity(f"asc:{a['name']}:{nd['name']}", "asc", nd["name"], nd["stats"],
-                                       {"ascendancy": a["name"], "class": a["class"]})
+                st = patch.asc_node_status(a["name"], nd["name"])
+                if st == "removed":
+                    self.dropped_1_0.append(f"{a['name']}:{nd['name']}")
+                    continue
+                meta = {"ascendancy": a["name"], "class": a["class"]}
+                if st:
+                    meta["patch"] = st
+                e = self._lines_entity(f"asc:{a['name']}:{nd['name']}", "asc", nd["name"], nd["stats"], meta)
                 self.entities[e.key] = e
         for s in cat.main_skill_candidates():
             self.entities[f"skill:{s['id']}"] = self._skill_entity(s)
@@ -396,7 +413,7 @@ class MechGraph:
         for tok in set(self.producers) | set(self.consumers):
             npr = sum(1 for e, l in self.producers.get(tok, []) if l.weight >= 0.6)
             s = math.log(1 + n / (1 + npr)) / math.log(1 + n)
-            self.spec[tok] = s * (0.35 if tok in WEAK_TOKENS else 0.6 if tok == "crit" else 1.0)
+            self.spec[tok] = s * (0.35 if tok in WEAK_TOKENS else 0.6 if tok == "crit" else 1.0) * patch.graph_weight(tok)
 
     def size(self) -> dict:
         return {"entities": len(self.entities), "tokens": len(self.spec),
@@ -468,7 +485,10 @@ class MechGraph:
             parts.append(("unique_unique", f"{a}||{b}"))
         nov = self.corpus_pairs(parts) * (1.0 - min(0.9, 4 * self.skill_share(main)))
         bonus = 1.0 + 0.15 * bool(uniques) + 0.25 * bool(main.get("granted_by"))
-        score = fit * (0.25 + 0.75 * nov) * bonus
+        notes = [f"{t}: {patch.graph_reason(t)} (x{patch.graph_weight(t):g})" for t in tokens if patch.graph_reason(t)]
+        reworked = [p.name for p in path if p.meta.get("patch") == "reworked"]
+        notes += [f"{n}: ascendancy notable reworked in 1.0 (x{REWORKED_FACTOR:g})" for n in reworked]
+        score = fit * (0.25 + 0.75 * nov) * bonus * (REWORKED_FACTOR if reworked else 1.0)
         names = [p.name for p in path]
         cid = hashlib.sha1(json.dumps([kind, names, tokens, main["id"]]).encode()).hexdigest()[:12]
         thesis = self._thesis(kind, path, tokens, main, links)
@@ -476,6 +496,8 @@ class MechGraph:
              "main_skill": main["id"], "main_name": main["name"], "uniques": uniques, "keystones": keys,
              "asc_nodes": ascs, "util_skills": utils, "fit": round(fit, 4), "novelty": round(nov, 4),
              "score": round(score, 4), "thesis": thesis, "evidence": [l.line for l in links]}
+        if notes:
+            d["patch"] = notes
         if extra:
             d.update(extra)
         return d
@@ -612,7 +634,8 @@ def export(top: int = 400, path: str | None = None) -> dict:
     g = MechGraph()
     ch = g.chains(top=top)
     info = {"graph": g.size(), "raw_chains": g.n_raw_chains, "exported": len(ch),
-            "by_kind": dict(Counter(c["kind"] for c in ch))}
+            "by_kind": dict(Counter(c["kind"] for c in ch)), "game_rules": patch.game_rules(),
+            "tree_version": patch.data_tree_version(), "dropped_1_0": g.dropped_1_0}
     json.dump({"info": info, "chains": ch}, open(path or os.path.join(catmod.DATA_DIR, "chains.json"), "w"), indent=0)
     return info
 

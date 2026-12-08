@@ -17,6 +17,8 @@ import math
 import os
 import time
 
+from exilegen import patch
+
 from .archive import AXES, Archive, Entry, measures_main, primary_doc
 
 REPORT_CONSTRAINTS = ["one_button", "one_button:strict", "no_cast", "no_cast:strict", "no_minions"]
@@ -44,6 +46,11 @@ def _flags(e: Entry, limit: int = 6) -> list[str]:
     unv = [x for x in fl if "unverified" in x]
     other = [x for x in fl if "unverified" not in x]
     return (unv + other)[:limit] + ([f"... +{len(fl) - limit} more"] if len(fl) > limit else [])
+
+
+def _pre_flags(e: Entry) -> list[str]:
+    return [str(x)[len(patch.FLAG_PREFIX):] for x in ((e.rec.get("score") or {}).get("flags") or [])
+            if str(x).startswith(patch.FLAG_PREFIX)]
 
 
 def constraint_ok(e: Entry, constraint: str) -> bool | None:
@@ -144,8 +151,23 @@ def render(archive: Archive, extra: dict | None = None, top: int = 15, per_group
         ["axis coverage (distinct values among feasible cells)",
          ", ".join(f"{a} {n}" for a, n in st["axis_coverage"].items())],
         ["outcomes", ", ".join(f"{k} {v}" for k, v in sorted(((runner.get("counts") or {}).get("status") or {}).items()))],
+        ["game rules / passive tree", f"{patch.game_rules()} / {patch.data_tree_version()}"
+         + (" (pre-1.0 tree: builds leaning on what 1.0 removed are ranked unverified)" if patch.data_is_pre_1_0() else "")],
+        ["feasible builds with pre-1.0 flags", sum(1 for e in feasible if _pre_flags(e))],
     ], ["metric", "value"])
+    pre_count: dict[str, int] = {}
+    for e in feasible:
+        for f in _pre_flags(e):
+            pre_count[f] = pre_count.get(f, 0) + 1
     L.append("")
+    if pre_count:
+        why = patch.game().get("builder_flags", {})
+        L += ["### Pre-1.0 flags (feasible builds)", "",
+              "PoB still runs the 0.5 data. These builds lean on something 1.0 removed or reworked, so they rank"
+              " below verified builds until PoB ships 1.0 data.", ""]
+        L += _table([[f, n, why.get(f, "")] for f, n in sorted(pre_count.items(), key=lambda kv: -kv[1])],
+                    ["flag", "builds", "why"])
+        L.append("")
     if st["sources"]:
         L += ["### Skeleton sources", ""]
         L += _table([[k, v["n"], v["ok"], v["feasible"], v["verified"], v["new_cell"], v["improved"],

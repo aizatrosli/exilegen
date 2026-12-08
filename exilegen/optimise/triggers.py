@@ -464,6 +464,9 @@ class TriggerStep:
         for e in self._meta_groups(ctx):
             kinds |= set((e.get("perEvent") or {}).keys())
 
+        from exilegen.scoring import energy as E
+        rules = E.rules()
+
         def metric(w):
             o = w.get("offence") or {}
             hps = o.get("hitsPerSec") or 0.0
@@ -472,13 +475,17 @@ class TriggerStep:
 
             def share(hit, scale=1.0):
                 # energy per crit / ignite scales with the raw hit over the enemy's ailment threshold (wiki
-                # Cast on Critical), so a slow hard hitter can out-feed a fast weak one; unknown -> 1
-                return scale * hit / thr if (hit is not None and thr > 0) else 1.0
+                # Cast on Critical); unknown -> 1. 1.0 caps the share at 100%, so past the threshold a faster
+                # feeder wins again (scoring.energy.rules()).
+                if hit is None or thr <= 0:
+                    return 1.0
+                return min(rules["threshold_share_cap"], scale * hit / thr)
             if "crit" in kinds:
                 ev += hps * min(100.0, o.get("critChance") or 0.0) / 100.0 * share(o.get("critHit"))
             if kinds & {"shock", "ignite"}:
                 ev += hps * (min(100.0, o.get("shockChance") or 0.0)
-                             + min(100.0, o.get("igniteChance") or 0.0) * share(o.get("fireHit"), 0.8)) / 100.0
+                             + min(100.0, o.get("igniteChance") or 0.0)
+                             * share(o.get("fireHit"), rules["ignite_share_of_hit"])) / 100.0
             d = (w.get("dps") or {}).get("best") or 0.0
             return ev * 1e9 + d          # energy events first, the feeder's own DPS breaks ties
         return metric

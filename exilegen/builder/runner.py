@@ -36,6 +36,8 @@ import traceback
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from exilegen import patch
+
 from .archive import Archive
 from .archive import cell_key as A_cell_key
 from .contracts import BuildResult, Skeleton
@@ -318,6 +320,9 @@ class Runner:
         if not rec or not rec.get("ok") or not rec.get("code"):
             return None
         if (rec.get("skeleton") or {}).get("cls") != child.cls:
+            return None
+        # a parent grown on another passive tree (0.5 archive, 1.0 tree now): its node ids do not carry over
+        if ((rec.get("patch") or {}).get("tree_version") or "0_5") != patch.data_tree_version():
             return None
         return rec["code"]
 

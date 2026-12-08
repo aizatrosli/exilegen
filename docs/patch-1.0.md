@@ -22,6 +22,23 @@ Removed and renamed gems: [`exilegen/builder/data/removed.json`](../exilegen/bui
 | Locked profiles | **Done.** The Interludes are gone, and with them the Seven Pillars reward (+5% to all elemental resistances). The fresh config no longer grants it, so the 75% resistance floor now has to come from gear. |
 | Mechanic constants | **Recorded, not applied.** Poison, Bleed, Ignite, Exposure, Critical Weakness and Armour Break numbers changed. These live in PoB's Lua data, and PoB's 1.0 update will ship them. Patching them by hand would fork the engine, so `game_1_0.json` only records them. |
 
+### What the builder itself applies under 1.0 rules (`exilegen/patch.py`)
+
+PoB's numbers stay untouched. These are changes to code we own, driven by `builder_rules` in `game_1_0.json`.
+`EXG_GAME_RULES=0.5` turns them all off to reproduce an old run.
+
+| Part | 1.0 change |
+|---|---|
+| Mechanics graph (`builder/mechgraph.py`) | Token weights: Bleed ×1.6, Poison ×1.3, Exposure ×1.2, Freeze ×1.25, Pin ×1.15, Ignite, Armour Break and Withered ×1.1; crit ×0.7, the three charge types ×0.8, Volatility ×0. The five removed ascendancy notables leave the graph. Chains through a reworked notable score ×0.6. Every chain records its reasons under `patch`. `chains.json` is regenerated. |
+| Energy model (`scoring/energy.py`) | Threshold share is capped at 100% (patch notes: "The percentage is capped at 100%"). Ignite counts as 100% of the hit (5 s at 20%/s; was 80%). |
+| Trigger feeder choice (`optimise/triggers.py`) | Uses the same cap, so a slow hard-hitting feeder no longer beats a fast one beyond the enemy's threshold. |
+| Pre-1.0 flags (`builder/archive.py`) | Each build gets `unverified:pre1_0:<flag>` and ranks in tier 1 (kept, below verified). Sources: removed or renamed gems actually socketed, renamed uniques, reworked ascendancy notables or keystones, and a tree audit of the final allocated passives. The audit flags crit nodes on a build that crits, poison or bleed chance on a build that poisons or bleeds, +max charges, Volatility, and radius jewels. Old archives get the gem, unique, notable and keystone flags when replayed. |
+| Report | Shows the game rules and tree version, and a table of pre-1.0 flags. |
+| Tree version | `catalog`, `pobdata` and `gen_conditions` read the newest PoE2 `TreeData/<v>` PoB ships, instead of a hard-coded `0_5`. `tree.json` records `tree_version`. A mutation does not inherit a parent's passive tree grown on another tree version. |
+
+On the existing archives, replaying under 1.0 rules flags 23 of 64 feasible builds in `one_button` and 8 of 22 in
+`open`. Most of them socket Inexorable Critical, Pinpoint Critical, Bleed III or Poison II.
+
 The rule until the PoB data update lands: every PoB number is a 0.5 number. Builds that lean on
 something 1.0 removed are flagged as "pre-1.0, unverified" (see `builder_flags` in `game_1_0.json`).
 They are not dropped.
@@ -165,7 +182,10 @@ They are not dropped.
 ## 8. To do when PoB ships 1.0 data
 
 1. Bump pob-redux to the upstream release that carries the 1.0 tree and gem data. Add `trees/poe2/1_0`.
-2. Rebuild `builder/data/{skills,tree,uniques,parsed_mods}.json` from it. Drop the `renamed_1_0` gems whose old names disappear.
+   The engine already opens new builds on PoB's latest tree.
+2. Rebuild `builder/data/{skills,tree,uniques,parsed_mods}.json` from it (`python3 -m exilegen.builder.catalog --pob ...`).
+   `tree.json` then records `"tree_version": "1_0"`, and the pre-1.0 flags and tree audit switch off on their own.
+   Drop the `renamed_1_0` gems whose old names disappear. Re-run `python3 -m exilegen.builder.mechgraph`.
 3. Re-run `scoring/gen_conditions.py`. New conditions to cover: Opening Blows, Critical Weakness stacks, multi-consume Freeze and Pin, Decay, Necrotic Poison, and Nightguard.
 4. Re-check the energy model against PoB's new Cast on Critical and Cast on Elemental Ailment numbers.
 5. Re-run the smoke and one-button runs, and compare them with the 0.5 archive.

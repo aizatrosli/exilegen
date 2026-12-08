@@ -15,6 +15,13 @@ examples: a 10× threshold hit gives 10× energy), but a meta triggers at most o
 discarded, so triggers/s never exceeds the feeder's events/s. Energy per event rounds down to 0.01 (wiki Energy).
 Shock and freeze energy are not scaled. Missing hit or threshold facts keep the flat model and flag it.
 
+1.0 rules (default; exilegen/patch.py energy_rules(), EXG_GAME_RULES=0.5 for the old model):
+  - the threshold share is capped at 100%: one event gives at most the target's Monster Power in base Energy
+    (patch notes 1.0.0: "Skills that generate Energy based on a percentage of the enemy's Ailment Threshold now
+    work as described. The percentage is capped at 100%").
+  - Ignite lasts 5 s (was 4 s) at 20% of the hit per second, so an Ignite deals 100% of the hit's fire damage.
+  - Cast on Critical lost a hidden Energy multiplier whose size was not published; the cap is what we model.
+
 Other inputs: energy lines from the passive tree and items ("Meta Skills gain X% increased/more Energy", refund
 chance) that PoB does not parse, and the meta's "Socketed Skills deal X% less Damage" (Cast on Critical: 20% less),
 which PoB ignores, applied to the corrected DPS of the socketed spells.
@@ -32,6 +39,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from exilegen import patch
+
 from .adapter import EnergyGroup
 
 # meta gem id -> which per-event energies apply ("kind")
@@ -46,10 +55,15 @@ DEFAULT_PER_EVENT = {
     "MetaCastOnElementalAilmentPlayer": {"shock": 1.0, "ignite": 1.0, "freeze": 10.0},
 }
 SERVER_TICK = 0.033   # s; sanity cap on trigger rate
-THRESHOLD_CAP = float("inf")   # wiki: no cap on the threshold share (excess energy is discarded at max energy)
+THRESHOLD_CAP = float("inf")   # 0.5: no cap on the threshold share (1.0: capped at 1.0, see rules())
 # "Socketed Skills deal X% less Damage" when the engine does not report the meta's own stat
 DEFAULT_SOCKETED_DAMAGE = {"MetaCastOnCritPlayer": 0.8, "MetaCastOnElementalAilmentPlayer": 1.0}
-IGNITE_SHARE = 0.8    # Ignite deals 80% of the hit's fire damage (wiki: Ignite)
+IGNITE_SHARE = 0.8    # 0.5: Ignite deals 80% of the hit's fire damage (4 s at 20%/s); 1.0: 100% (5 s)
+
+
+def rules() -> dict:
+    """Energy constants for the active game rules: {"threshold_share_cap", "ignite_share_of_hit"}."""
+    return patch.energy_rules()
 
 
 def threshold_ratio(f: dict, hit_key: str, scale: float = 1.0, flags: list[str] | None = None,
@@ -61,7 +75,7 @@ def threshold_ratio(f: dict, hit_key: str, scale: float = 1.0, flags: list[str] 
         if flags is not None:
             flags.append(f"unverified:energy_threshold_unknown:{hit_key}:{group}")
         return 1.0
-    return max(0.0, min(THRESHOLD_CAP, scale * hit / thr))
+    return max(0.0, min(rules()["threshold_share_cap"], scale * hit / thr))
 
 
 @dataclass
@@ -149,7 +163,8 @@ def energy_per_sec(g: EnergyGroup, power: float, flags: list[str] | None = None,
                 ev = hps * f[k]
             if ev is not None:
                 known = True
-                ratio = threshold_ratio(f, "fire_hit", IGNITE_SHARE, flags, g.group) if k == "ignite" and ev > 0 else 1.0
+                ratio = threshold_ratio(f, "fire_hit", rules()["ignite_share_of_hit"], flags, g.group) \
+                    if k == "ignite" and ev > 0 else 1.0
                 e += ev * _per_event(per[k] * power * ratio)
                 events += ev
         fev = f.get("freeze_events_per_sec")

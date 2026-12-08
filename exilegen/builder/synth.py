@@ -39,6 +39,7 @@ import time
 import traceback
 from typing import Any
 
+from exilegen import patch
 from exilegen.optimise.base import Context, StepResult, fields_for, has_meta_groups
 from exilegen.scoring import Scorer
 from exilegen.scoring import floors as F
@@ -1010,6 +1011,7 @@ class _Synth:
                     res.score, res.stats, res.skills = ctx.current, ctx.current_stats, ctx.skills()
                 res.code = self.e.export()
                 res.ok = bool(res.code)          # loadable and scored, even if a later phase failed
+                res.tree_audit = self.tree_audit()
             except Exception as ex:      # noqa: BLE001
                 self.note(f"final export failed: {ex}")
                 res.ok = False
@@ -1019,6 +1021,31 @@ class _Synth:
         res.seconds = time.time() - t0
         res.unique_trials = list(self.trials)
         return res
+
+    def tree_audit(self) -> dict:
+        """Which 1.0-removed sources the final tree leans on (patch.tree_audit over the allocated main-tree
+        passives), plus radius jewels: socketed uniques whose lines work "in Radius" (30% smaller in 1.0).
+        Only collected while the tree is pre-1.0; empty on failure."""
+        if not patch.data_is_pre_1_0():
+            return {}
+        try:
+            tv = self.e.tree(frontier=False)
+        except Exception as ex:      # noqa: BLE001 - an audit never fails a build
+            self.note(f"tree audit skipped: {ex}")
+            return {}
+        nodes = tv.get("nodes") or {}
+        lines = [ln for n in nodes.values() if not n.get("asc") for ln in n.get("sd") or []]
+        out = patch.tree_audit(lines)
+        uniq = catmod.load().uniques
+        radius = 0
+        for j in tv.get("jewelSockets") or []:
+            u = uniq.get(j.get("item")) if isinstance(j.get("item"), str) else None
+            if u and any("radius" in ln.lower() for ln in u.get("lines") or []):
+                radius += 1
+        if radius:
+            out["radius_jewel"] = radius
+        out["tree_version"] = tv.get("treeVersion")
+        return out
 
 
 def synthesize(skeleton: Skeleton, engine: Any, scorer: Any = None, budget: int = 6000, log_fn=None,
