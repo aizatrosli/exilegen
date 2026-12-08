@@ -1,0 +1,326 @@
+{
+  "format": 1,
+  "game_version": "1.0.0",
+  "source": "Path of Exile 2 Content Update 1.0.0 patch notes (posted 7 Dec 2026, amended 8 Dec 2026). Read from full third-party transcriptions (poe2way.com, exilesbase.com) because the official page blocks automated reads; values below agree across both. See docs/patch-1.0.md.",
+  "engine_status": {
+    "pob_redux": "v0.8.21 (upstream 1.0 groundwork only: six charm slots, Buckler/Tower/Crest/Targe/Trap item classes, Duelist and Shadow sharing starts with Mercenary and Monk)",
+    "passive_tree": "0.5 only. GGG publishes the 1.0 tree JSON shortly before launch (11 Dec 2026); until PoB ships it, the tree solver runs on the 0.5 tree.",
+    "missing_in_pob": [
+      "1.0 passive tree (crit, poison, bleed, impale, charge and jewel-socket changes all live there)",
+      "Duelist (Knight, Master at Arms) and Shadow (Assassin, Infiltrator) ascendancy nodes",
+      "about 50 new skill gems, 70 new support gems and 12 new lineage supports",
+      "82+ new uniques and the 1.0 values of reworked ones",
+      "1.0 mechanic constants below (ailment durations, Critical Weakness, Armour Break, Exposure)"
+    ],
+    "rule": "Do not hand-patch numbers PoB will ship. Treat every PoB number as a 0.5 number until the PoB data update lands, and flag 1.0-sensitive builds (see builder_flags) instead of guessing."
+  },
+  "mechanics": {
+    "poison": {
+      "base_duration_s": {
+        "old": 2,
+        "new": 4
+      },
+      "chance_to_poison": "removed from the passive tree, corrupted implicits and jewels",
+      "necrotic_poison": "new Poison variant that ignores the poison stack limit; gas clouds now apply one Necrotic Poison while the target stands in them"
+    },
+    "bleeding": {
+      "base_magnitude_pct_of_hit": {
+        "old": 15,
+        "new": 30
+      },
+      "base_duration_on_monsters_s": {
+        "old": 5,
+        "new": 8
+      },
+      "chance_to_bleed": "removed from the passive tree and jewels; Bleed I-IV supports removed"
+    },
+    "ignite": {
+      "base_duration_s": {
+        "old": 4,
+        "new": 5
+      },
+      "wildfire_spread_interval_s": {
+        "old": 1,
+        "new": 0.5
+      }
+    },
+    "exposure": {
+      "elemental_res_pct": {
+        "old": -20,
+        "new": -30
+      }
+    },
+    "critical_hit": {
+      "passive_tree": "almost all increased Critical Hit Chance removed; replaced with conditional crit damage and Critical Damage Bonus",
+      "jewels": "Critical Hit Chance no longer rolls; Critical Damage Bonus and crit-ailment effect roll on all jewel types",
+      "weapons": "crit chance mods on martial weapons become local increased crit (T1 57-66% increased, was +4.41-5% base)",
+      "gloves": "crit chance can roll, Critical Damage Bonus cannot",
+      "critical_weakness": {
+        "per_stack": "+1% to TOTAL crit chance (was +1% base, so it no longer scales with increased crit)",
+        "duration_s": {
+          "old": 4,
+          "new": 8
+        },
+        "max_stacks": {
+          "old": 20,
+          "new": 10
+        }
+      }
+    },
+    "armour_break": {
+      "duration_s": {
+        "old": 12,
+        "new": 15
+      },
+      "fully_broken_phys_taken_pct": {
+        "old": 20,
+        "new": 25
+      },
+      "sundered_extra_phys_taken_pct": {
+        "old": 20,
+        "new": 25
+      },
+      "tree_sources": "removed"
+    },
+    "impale": {
+      "max_stacks": {
+        "old": 60,
+        "new": 20
+      },
+      "notes": "easier to inflict, new tree scaling; extracting Impale from a Poisoned target explodes (1.5 m, unscalable); hits that can Impale never extract it"
+    },
+    "freeze_and_pin": {
+      "consumes_before_removed": {
+        "normal": 1,
+        "magic": 1,
+        "rare": 2,
+        "unique": 3
+      }
+    },
+    "withered": {
+      "effect": "5% increased Damage over Time taken (was Chaos damage taken)",
+      "max_stacks": 10
+    },
+    "jagged_ground": {
+      "base_duration_s": 4,
+      "enemy_slow_pct": 40
+    },
+    "combo": {
+      "decay_after_s": 6
+    },
+    "charms": {
+      "max_slots": {
+        "old": 3,
+        "new": 6
+      },
+      "belt_implicit_slots": {
+        "old": "1-3",
+        "new": "1-2"
+      }
+    },
+    "charges": {
+      "tree_max_charge_nodes": "only former +2 notables remain, now +1; all other +max charge nodes removed"
+    },
+    "volatility": "removed from the game",
+    "opening_blows": {
+      "life_threshold_pct": {
+        "normal": 65,
+        "magic": 80,
+        "rare": 90,
+        "unique": 95
+      },
+      "replaces": "'enemy on full life' conditions on many effects"
+    },
+    "archon_of_undeath": "25% more damage applies to Undead minions only; command cooldown recovery 100% increased for Undead minion command skills",
+    "companions_revive_s": 15,
+    "player_power": {
+      "old": 5,
+      "new": 1
+    },
+    "two_handed_vs_one_handed_damage": {
+      "old": 1.4,
+      "new": 1.3
+    },
+    "two_handed_flat_damage_mods": "about 9% lower",
+    "staff_spell_level_mod_max": {
+      "old": 6,
+      "new": 4,
+      "affix": "now a prefix"
+    },
+    "spell_weapon_prefixes": "increased Spell / typed damage prefixes on staves, wands and foci become MORE multipliers with lower values",
+    "jewel_radius": "30% smaller for every radius jewel, existing items included",
+    "jewel_sockets": "63 sockets, moved off attribute highways to behind notables",
+    "item_quality_cap_pct": {
+      "old": 40,
+      "new": 50
+    },
+    "total_attack_time": "replaced with Added Attack Time, so those skills now scale fully with attack speed"
+  },
+  "new_keystones": {
+    "Emergency Aid": "companions use your Life Flasks at Low Life",
+    "Trarthan Ingenuity": "grenades with any main-hand martial weapon; grenades consume 10 mana flask charges",
+    "Arcane Archery": "equip a wand with a bow; 50% reduced bonuses from the wand",
+    "Withering Disintegration": "your Withered also raises Chaos hit damage taken; you deal no damage over time",
+    "Indomitable Will": "% of max ES added to stun or ailment threshold uses max Mana instead",
+    "Embrace the Night": "no Spirit; damage taken is reserved from Nightguard (100 + 10 per level) before life or ES for 5 s"
+  },
+  "reworked_keystones": [
+    "Pain Attunement",
+    "Unwavering Stance",
+    "Dance with Death"
+  ],
+  "new_classes": {
+    "Duelist": [
+      "Knight",
+      "Master at Arms"
+    ],
+    "Shadow": [
+      "Assassin",
+      "Infiltrator"
+    ]
+  },
+  "builder_flags": {
+    "note": "Signals for ranking builds made on PoB 0.5 data. A build that trips one is ranked as 'pre-1.0, unverified' rather than dropped.",
+    "crit_from_tree": "crit chance reached through tree nodes or crit jewels: gone in 1.0",
+    "chance_to_poison_or_bleed_from_tree": "inflict chance from tree, jewels or corrupted implicits: gone in 1.0 (but the ailments themselves hit harder)",
+    "max_charges_from_tree": "+max charges beyond the surviving +1 notables: gone in 1.0",
+    "radius_jewel": "radius jewels now cover 30% less",
+    "uses_removed_or_renamed_gem": "see builder/data/removed.json gems and renamed_1_0",
+    "relies_on_volatility": "Volatility no longer exists",
+    "seven_pillars_resistance": "the +5% all elemental resistances Interlude reward is gone: the 75% res floor now has to come from gear",
+    "uses_renamed_unique": "a unique renamed in 1.0: check its 1.0 text",
+    "uses_reworked_ascendancy_node": "an ascendancy notable reworked or renamed in 1.0",
+    "uses_reworked_keystone": "Pain Attunement, Unwavering Stance or Dance with Death, all reworked in 1.0"
+  },
+  "builder_rules": {
+    "note": "Rules the builder applies itself (exilegen/patch.py). They cover code we own (mechanics graph weights, the Energy model, pre-1.0 flags, removed ascendancy nodes), not PoB's numbers.",
+    "graph_token_weights": {
+      "note": "Multiplier on a token's specificity in builder/mechgraph.py: how much a chain through this token is worth in 1.0 relative to 0.5. Damped (square root of the raw ratio) because inflicting the state also got harder or the raw ratio ignores application.",
+      "enemy:Bleeding": {
+        "w": 1.6,
+        "why": "Bleed magnitude 30% (was 15%) and 8 s on monsters (was 5 s): 3.2x damage per bleed, but chance to Bleed left the tree"
+      },
+      "enemy:Poisoned": {
+        "w": 1.3,
+        "why": "Poison 4 s (was 2 s): 2x damage per poison, but chance to Poison left the tree"
+      },
+      "enemy:Ignited": {
+        "w": 1.1,
+        "why": "Ignite 5 s (was 4 s): 1.25x damage per ignite"
+      },
+      "enemy:Exposed": {
+        "w": 1.2,
+        "why": "Exposure -30% resistance (was -20%)"
+      },
+      "enemy:ArmourBroken": {
+        "w": 1.1,
+        "why": "Fully Broken Armour 25% phys taken (was 20%), 15 s (was 12 s); tree sources removed"
+      },
+      "enemy:Frozen": {
+        "w": 1.25,
+        "why": "Freeze can be consumed up to 3 times on unique and 2 on rare enemies"
+      },
+      "enemy:Pinned": {
+        "w": 1.15,
+        "why": "Pin can be consumed up to 3 times on unique enemies"
+      },
+      "enemy:Withered": {
+        "w": 1.1,
+        "why": "Withered is 5% increased damage over time taken per stack, up to 10"
+      },
+      "crit": {
+        "w": 0.7,
+        "why": "increased crit chance mostly removed from the tree and jewels; Critical Weakness adds to total crit"
+      },
+      "charge:Power": {
+        "w": 0.8,
+        "why": "+max charge tree nodes removed except the old +2 notables (now +1)"
+      },
+      "charge:Frenzy": {
+        "w": 0.8,
+        "why": "+max charge tree nodes removed except the old +2 notables (now +1)"
+      },
+      "charge:Endurance": {
+        "w": 0.8,
+        "why": "+max charge tree nodes removed except the old +2 notables (now +1)"
+      },
+      "volatility": {
+        "w": 0.0,
+        "why": "Volatility removed from the game"
+      }
+    },
+    "ascendancy_nodes": {
+      "removed": {
+        "Infernalist": [
+          "Bringer of Flame",
+          "Grinning Immolation",
+          "Seething Body"
+        ],
+        "Blood Mage": [
+          "Gore Spike"
+        ],
+        "Acolyte of Chayula": [
+          "Inner Turmoil"
+        ]
+      },
+      "reworked": {
+        "Infernalist": [
+          "Pyromantic Pact",
+          "Loyal Hellhound",
+          "Beidat's Gaze",
+          "Beidat's Hand",
+          "Beidat's Will",
+          "Altered Flesh"
+        ],
+        "Blood Mage": [
+          "Blood Barbs",
+          "Sanguine Tides"
+        ],
+        "Acolyte of Chayula": [
+          "Unravelling",
+          "Chayula's Gift"
+        ],
+        "Invoker": [
+          "...and I Shall Rage"
+        ],
+        "Martial Artist": [
+          "Way of the Stonefist",
+          "Hollow Form Technique"
+        ],
+        "Ritualist": [
+          "Corrupted Lifeforce"
+        ],
+        "Disciple of Varashta": [
+          "Kelari's Malediction"
+        ]
+      },
+      "renamed": {
+        "Blood Mage": {
+          "Blood Barbs": "Exsanguinate (skill)",
+          "Sanguine Tides": "Blood Reservoir (skill)"
+        },
+        "Spirit Walker": {
+          "The Catha's Balance": "The Catha's Guidance",
+          "The Mórrigan's Guidance": "The Mórrigan's Balance"
+        },
+        "Disciple of Varashta": {
+          "Ruzhan's Trap": "Ruzhan's Gambit"
+        }
+      }
+    },
+    "energy": {
+      "threshold_share_cap": 1.0,
+      "threshold_share_cap_why": "Energy from a percentage of the enemy's Ailment Threshold is capped at 100%, so one event gives at most the target's Monster Power in base Energy (was uncapped)",
+      "ignite_share_of_hit": 1.0,
+      "ignite_share_why": "Ignite deals 20% of the hit's fire damage per second for 5 s (was 4 s), and Cast on Elemental Ailment's ignite Energy now uses the share of the threshold the Ignite deals",
+      "cast_on_critical_hidden_multiplier": "removed in 1.0; GGG did not publish its size, so the model keeps the published per-crit Energy and relies on the 100% cap"
+    },
+    "tree_audit": {
+      "note": "Regexes run on the stat lines of the allocated passives while the builder runs on a pre-1.0 tree. A build whose tree hits one gets the matching pre-1.0 flag.",
+      "crit_from_tree": "^(?!enemies|hits have|.*against you).*\\d+% increased (?:[a-z]+ )?critical hit chance",
+      "chance_to_poison_or_bleed_from_tree": "chance to (?:poison|inflict bleeding)",
+      "max_charges_from_tree": "^\\+\\d+ to maximum (?:power|frenzy|endurance) charges",
+      "relies_on_volatility": "volatility"
+    }
+  }
+}

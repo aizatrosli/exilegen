@@ -57,6 +57,7 @@ class BuildResult:
     notes: list = field(default_factory=list) # what synth did / why it failed
     error: str | None = None
     unique_trials: list = field(default_factory=list)  # each forced unique vs a tuned rare in its slot
+    tree_audit: dict = field(default_factory=dict)  # patch.tree_audit of the final tree (pre-1.0 flag inputs)
 
 
 class Synthesizer(Protocol):

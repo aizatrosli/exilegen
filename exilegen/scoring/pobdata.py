@@ -88,7 +88,10 @@ class Keystone:
     stats: list[str]
 
 
-def read_keystones(pob_root: str, tree_version: str = "0_5") -> list[Keystone]:
+def read_keystones(pob_root: str, tree_version: str | None = None) -> list[Keystone]:
+    if not tree_version:
+        from exilegen import patch
+        tree_version = patch.latest_tree_version(pob_root)
     path = os.path.join(pob_root, "TreeData", tree_version, "tree.lua")
     if not os.path.exists(path):
         return []

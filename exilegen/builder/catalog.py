@@ -181,7 +181,11 @@ def _read_uniques(pob_root: str, bases: dict) -> list[dict]:
     return uniq
 
 
-def _read_tree(pob_root: str, version: str = "0_5") -> dict:
+def _read_tree(pob_root: str, version: str | None = None) -> dict:
+    """Classes, ascendancy notables and keystones from PoB's newest PoE2 tree (patch.latest_tree_version),
+    tagged with "tree_version" so the builder knows whether it runs on a pre-1.0 tree."""
+    from exilegen import patch
+    version = version or patch.latest_tree_version(pob_root)
     t = json.load(open(os.path.join(pob_root, "TreeData", version, "tree.json"), encoding="utf-8"))
     classes = {c["name"]: [a["id"] for a in c.get("ascendancies", [])] for c in t["classes"]}
     keystones, asc_nodes = {}, defaultdict(list)
@@ -197,7 +201,8 @@ def _read_tree(pob_root: str, version: str = "0_5") -> dict:
     for cls, ascs in classes.items():
         for a in ascs:
             asc[a] = {"name": a, "class": cls, "notables": sorted(asc_nodes.get(a, []), key=lambda x: x["name"])}
-    return {"classes": classes, "ascendancies": asc, "keystones": sorted(keystones.values(), key=lambda k: k["name"])}
+    return {"tree_version": version, "classes": classes, "ascendancies": asc,
+            "keystones": sorted(keystones.values(), key=lambda k: k["name"])}
 
 
 # ---------------------------------------------------------------------------------------------- ModParser via engine

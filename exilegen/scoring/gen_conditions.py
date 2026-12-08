@@ -189,7 +189,7 @@ def scan_uniques(uniques) -> list[dict]:
     return out
 
 
-def generate(pob_root: str, tree_version: str = "0_5") -> dict:
+def generate(pob_root: str, tree_version: str | None = None) -> dict:
     skills = pobdata.read_skills(pob_root)
     entries = scan_gems(skills) + scan_keystones(pobdata.read_keystones(pob_root, tree_version)) + \
         scan_uniques(pobdata.read_uniques(pob_root))
@@ -210,7 +210,7 @@ def generate(pob_root: str, tree_version: str = "0_5") -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pob", required=True, help="PoB-PoE2 root (contains Data/, TreeData/)")
-    ap.add_argument("--tree", default="0_5")
+    ap.add_argument("--tree", default=None, help="TreeData version (default: the newest PoE2 tree PoB ships)")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "conditions_auto.yaml"))
     a = ap.parse_args(argv)
     doc = generate(a.pob, a.tree)

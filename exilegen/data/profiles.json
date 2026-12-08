@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "notes": "Locked evaluation profiles for exg-engine (set_profile). 'base' is 'player' (the build's own active config set) or 'fresh' (a new PoB-default config set). 'carry_prefixes' copies player config inputs whose names start with a prefix into a fresh set (quest rewards are character state, not combat assumptions). 'config' sets PoB config vars (ConfigOptions.lua names) on top. 'scoring' is plain data for the scoring layer; the engine never applies it.  default_config: usual endgame quest picks for a fresh config set (the player's own picks, carried by carry_prefixes, win) and Rage at the build's maximum (PoB caps the config at MaximumRage and only applies it when the build can gain Rage). mapping_v1 sets Warcry Power 15: PoB only sets Power for bosses.",
+  "notes": "Locked evaluation profiles for exg-engine (set_profile). 'base' is 'player' (the build's own active config set) or 'fresh' (a new PoB-default config set). 'carry_prefixes' copies player config inputs whose names start with a prefix into a fresh set (quest rewards are character state, not combat assumptions). 'config' sets PoB config vars (ConfigOptions.lua names) on top. 'scoring' is plain data for the scoring layer; the engine never applies it.  default_config: usual endgame quest picks for a fresh config set (the player's own picks, carried by carry_prefixes, win) and Rage at the build's maximum (PoB caps the config at MaximumRage and only applies it when the build can gain Rage). mapping_v1 sets Warcry Power 15: PoB only sets Power for bosses. 1.0.0 removed the Interludes and the Seven Pillars reward (+5% to all Elemental Resistances), so default_config no longer grants it; carried player configs may still set it.",
   "profiles": {
     "as_exported": {
       "description": "The player's own config set, as exported. Includes any free conditional toggles the player turned on; use for comparison with poe.ninja only.",
@@ -39,7 +39,6 @@
         "questAct 4Halls Of The DeadTasalio's Test": "+5% to Cold Resistance",
         "questAct 4Halls Of The DeadNgamahu's Test": "+5% to Fire Resistance",
         "questAct 4Abandoned PrisonGoddess of Justice": "30% increased Life Recovery from Flasks",
-        "questInterlude 2QimahSeven Pillars": "+5% to all Elemental Resistances",
         "multiplierRage": 999
       }
     },
@@ -77,7 +76,6 @@
         "questAct 4Halls Of The DeadTasalio's Test": "+5% to Cold Resistance",
         "questAct 4Halls Of The DeadNgamahu's Test": "+5% to Fire Resistance",
         "questAct 4Abandoned PrisonGoddess of Justice": "30% increased Life Recovery from Flasks",
-        "questInterlude 2QimahSeven Pillars": "+5% to all Elemental Resistances",
         "multiplierRage": 999
       }
     }
