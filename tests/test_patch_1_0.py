@@ -130,7 +130,7 @@ def test_record_flags_rank_as_unverified():
         assert all(f.startswith("unverified:pre1_0:") for f in fl)
         assert {f.split(":")[-1] for f in fl} == {"uses_removed_or_renamed_gem", "uses_renamed_unique",
                                                  "uses_reworked_ascendancy_node", "uses_reworked_keystone",
-                                                 "max_charges_from_tree"}
+                                                 "max_charges_from_tree", "uses_1_0_nerfed_piece"}
         assert patch.display_name("Ambush") == "Ambush (1.0: Find Weakness)"
     with _rules("0.5"):
         assert patch.record_flags(sk, {}, {"max_charges_from_tree": 1}) == []
@@ -149,3 +149,64 @@ def test_archive_ranks_pre_1_0_builds_below_verified(tmp_path):
     assert rec["patch"]["tree_version"] == "0_5"
     assert "unverified:pre1_0:max_charges_from_tree" in rec["score"]["flags"]
     assert Entry(rec).tier == 1
+
+
+# ---------------------------------------------------------------------------------------------- 1.0 creator learnings
+def test_nerfed_piece_flags_skills_nodes_and_meta_ids():
+    with _rules("1.0"):
+        assert patch.nerfed_piece({"main_skill": "WhirlingAssaultPlayer"}) == "Whirling Assault"
+        assert patch.nerfed_piece({"main_skill": "Arc", "trigger": {"meta": "MetaCastOnCritPlayer"}}) == "Cast on Critical"
+        assert patch.nerfed_piece({"main_skill": "Arc", "ascendancy": "Gemling Legionnaire",
+                                   "ascendancy_nodes": ["Advanced Gemology"]}) == "Advanced Gemology"
+        assert patch.nerfed_piece({"main_skill": "Arc"}) is None
+        assert "uses_1_0_nerfed_piece" in patch.skeleton_flags({"main_skill": "Ice Shot"})
+    with _rules("0.5"):
+        assert patch.nerfed_piece({"main_skill": "Ice Shot"}) is None
+
+
+def test_support_prior_puts_skill_links_before_staples():
+    with _rules("1.0"):
+        p = patch.support_prior("Lightning Arrow")
+        assert p[:2] == ["innervate", "elemental armament"]
+        assert "magnified area" in p and len(p) == len(set(p))
+        assert patch.support_prior("Unknown Skill")[0] == "magnified area"
+        assert patch.support_prior_reserve() > 0
+    with _rules("0.5"):
+        assert patch.support_prior("Lightning Arrow") == [] and patch.support_prior_reserve() == 0
+
+
+def test_creator_weights_shift_towards_poison_exposure_freeze():
+    with _rules("1.0"):
+        assert patch.graph_weight("enemy:Poisoned") == 1.5
+        assert patch.graph_weight("enemy:Exposed") == 1.3
+        assert patch.graph_weight("enemy:Frozen") == 1.3
+        assert patch.graph_weight("block") > 1 and patch.graph_weight("flask") > 1
+
+
+def test_floors_1_0_only_move_targets():
+    from exilegen.scoring import floors as F
+    hard = lambda fs: [(f.id, f.value, f.mode) for f in fs if f.tier == "hard"]
+    assert hard(F.FLOORS_1_0) == hard(F.DEFAULT_FLOORS)
+    t = {f.id: f for f in F.FLOORS_1_0}
+    assert t["res_chaos_target"].value == 60 and t["mitigation_target"].value == 2
+    assert {"res_overcap_target", "ci_es_target"} <= set(t)
+    with _rules("1.0"):
+        assert [f.id for f in F.default_floors()] == [f.id for f in F.FLOORS_1_0]
+    with _rules("0.5"):
+        assert [f.id for f in F.default_floors()] == [f.id for f in F.DEFAULT_FLOORS]
+
+
+def test_ci_es_and_overcap_metrics():
+    from exilegen.scoring import floors as F
+    from exilegen.scoring.adapter import BuildView
+    doc = {"stats": {"EnergyShield": 4000, "FireResistOverCap": 30, "ColdResistOverCap": 5, "LightningResistOverCap": 12},
+           "keystones": [{"name": "Chaos Inoculation"}]}
+    bv = BuildView(doc, None, "pinnacle_v1")
+    assert F.m_ci_es(bv) == 4000 and F.m_ele_overcap(bv) == 5
+    assert F.m_ci_es(BuildView({"stats": {"EnergyShield": 10}}, None, "pinnacle_v1")) == float("inf")
+
+
+def test_unarmed_skills_accept_no_weapon():
+    from exilegen.builder import catalog
+    assert catalog.weapon_ok({"types": ["Attack"], "weapon_types": ["None"]}, "Unarmed")
+    assert not catalog.weapon_ok({"types": ["Attack"], "weapon_types": ["Bow"]}, "Unarmed")

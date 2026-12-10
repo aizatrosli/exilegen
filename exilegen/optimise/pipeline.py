@@ -62,7 +62,7 @@ class FilteredScorer(Scorer):
 
 def default_floors() -> list:
     out = []
-    for f in F.DEFAULT_FLOORS:
+    for f in F.default_floors():
         if f.id == "mana_sustain":
             f = dataclasses.replace(f, mode="either", note=f.note + "; optimiser: sustainable OR no worse than start")
         out.append(f)

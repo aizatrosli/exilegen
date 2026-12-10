@@ -84,7 +84,7 @@ def make_scorer(scorer=None, profiles=None, constraints=None, floors=None):
     from exilegen.optimise.triggers import energy_cost_filter
     if scorer is None:
         sc = FilteredScorer(profile=list(profiles or DEFAULT_PROFILES), constraints=list(constraints or []),
-                            floors=floors if floors is not None else list(F.DEFAULT_FLOORS))
+                            floors=floors if floors is not None else F.default_floors())
     elif isinstance(scorer, FilteredScorer):
         sc = scorer
     else:
@@ -552,6 +552,24 @@ class _Synth:
             self.note(f"{label}: no support screened without a new violation")
             return
         pool = [c[0] for _, c in ranked[:self.BEAM_POOL]]
+        # support prior (game_1_0.json builder_rules.support_prior): creator links for this group's skill and
+        # ladder staples join the pool even when the single screen on the binding profile ranks them low.
+        # A prior, not a lock: they still have to win in the scored sets below.
+        actives = [x.get("name") for x in g.get("gems") or [] if not x.get("support") and x.get("name")]
+        prior = patch.support_prior(actives[0] if actives else None)
+        if prior:
+            from exilegen.optimise.supports import _base_name as _bn
+            extra = []
+            for base in prior:
+                if len(extra) >= patch.support_prior_reserve():
+                    break
+                for _, c in ranked:
+                    if c[0] not in pool and c[0] not in extra and _bn(names[c[0]]) == base:
+                        extra.append(c[0])
+                        break
+            if extra:
+                pool += extra
+                self.note(f"{label}: support prior adds {', '.join(names[x] for x in extra)} to the beam pool")
         beam = [(r, c) for r, c in ranked[:self.BEAM_WIDTH]]
         best_by_size = {1: ranked[0]}
         # 2. beam over sets drawn from the pool

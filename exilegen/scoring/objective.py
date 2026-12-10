@@ -61,7 +61,7 @@ class Scorer:
     _cache: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
-        self.floors = F.DEFAULT_FLOORS if self.floors is None else self.floors
+        self.floors = F.default_floors() if self.floors is None else self.floors
         self.weights = {**DEFAULT_WEIGHTS, **(self.weights or {})}
         self.registry = self.registry or Registry.load()
         self.profiles = self.profiles or Profiles.load()

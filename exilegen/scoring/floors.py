@@ -99,6 +99,20 @@ def m_mitigation_layers(bv):
     return n + sum(1 for k in ("Mind Over Matter", "Eldritch Battery") if k in ks)
 
 
+def m_ele_overcap(bv):
+    """Lowest elemental resistance over-cap (uncapped res minus the cap) across fire, cold and lightning."""
+    vals = [bv.num(f"res_overcap.{el}", None, record=False) for el in ELEMENTS]
+    vals = [v for v in vals if v is not None]
+    return min(vals) if vals else None
+
+
+def m_ci_es(bv):
+    """Energy shield of a Chaos Inoculation build (inf for any other build)."""
+    if "Chaos Inoculation" not in bv.names("keystones"):
+        return float("inf")
+    return bv.num("es", None)
+
+
 def m_spirit(bv):
     return bv.num("spirit_unreserved", None)
 
@@ -141,7 +155,7 @@ METRICS = {
     "max_hit.fire": m_max_hit("fire"), "max_hit.cold": m_max_hit("cold"),
     "max_hit.lightning": m_max_hit("lightning"), "max_hit.chaos": m_max_hit("chaos"),
     "max_hit.ele_min": m_ele_max_hit, "pool": m_pool, "stun_threshold_ratio": m_stun_ratio,
-    "mitigation_layers": m_mitigation_layers,
+    "mitigation_layers": m_mitigation_layers, "res_overcap.ele_min": m_ele_overcap, "ci_es": m_ci_es,
 }
 
 
@@ -181,6 +195,33 @@ DEFAULT_FLOORS: list[Floor] = [
     Floor("mitigation_target", "mitigation_layers", ">=", 1.0, "target", "absolute", 0.0,
           "reaches one of evade 40 / deflect 20 / PDR 40 / block 30 / MoM / EB (57% of ladder)"),
 ]
+
+def _retarget(floors: list[Floor], changes: dict[str, dict]) -> list[Floor]:
+    from dataclasses import replace
+    return [replace(f, **changes[f.id]) if f.id in changes else f for f in floors]
+
+
+# PoE2 1.0 preset: the hard floors are DEFAULT_FLOORS unchanged (0.5 ladder p25, provisional until the 1.0
+# ladder exists); only targets move, from 1.0 guide rules (research/meta-1.0 in the project folder):
+#   chaos res 60 (guides' endgame aim), elemental over-cap +10 (Exposure is -30% in 1.0, and the +5% Interlude
+#   reward is gone so the cap comes from gear), Chaos Inoculation at >= 5k ES (guides take CI at ~5-6k), and
+#   two mitigation layers (creators rate single-layer evasion builds "medium risk").
+FLOORS_1_0: list[Floor] = _retarget(DEFAULT_FLOORS, {
+    "res_chaos_target": {"value": 60.0, "note": "1.0 guides: ~60% chaos res for endgame"},
+    "mitigation_target": {"value": 2.0, "note": "1.0 guides: two of evade 40 / deflect 20 / PDR 40 / block 30 / MoM / EB"},
+}) + [
+    Floor("res_overcap_target", "res_overcap.ele_min", ">=", 10.0, "target", "absolute", 0.0,
+          "1.0: over-cap elemental res against Exposure (-30%)"),
+    Floor("ci_es_target", "ci_es", ">=", 5000.0, "target", "absolute", 0.0,
+          "1.0 guides: take Chaos Inoculation at ~5-6k ES"),
+]
+
+
+def default_floors() -> list[Floor]:
+    """FLOORS_1_0 under 1.0 game rules (the default), DEFAULT_FLOORS under EXG_GAME_RULES=0.5."""
+    from exilegen import patch
+    return list(FLOORS_1_0 if patch.is_1_0_rules() else DEFAULT_FLOORS)
+
 
 # corpus p10 (hard) preset for permissive searches
 LENIENT_FLOORS: list[Floor] = [

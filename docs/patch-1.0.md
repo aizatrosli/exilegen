@@ -20,7 +20,7 @@ Removed and renamed gems: [`exilegen/builder/data/removed.json`](../exilegen/bui
 | Removed gems | **Done.** 49 support and skill gems that "can no longer be obtained" are now in `removed.json`, so the builder never offers them. |
 | Renamed gems | **Recorded.** 33 gem and 5 unique renames are in `removed.json` under `renamed_1_0`. PoB still uses the old names, so the builder keeps them under the old names for now. |
 | Locked profiles | **Done.** The Interludes are gone, and with them the Seven Pillars reward (+5% to all elemental resistances). The fresh config no longer grants it, so the 75% resistance floor now has to come from gear. |
-| Mechanic constants | **Recorded, not applied.** Poison, Bleed, Ignite, Exposure, Critical Weakness and Armour Break numbers changed. These live in PoB's Lua data, and PoB's 1.0 update will ship them. Patching them by hand would fork the engine, so `game_1_0.json` only records them. |
+| Mechanic constants | **Partly in PoB.** Poison, Bleed, Ignite, Exposure, Critical Weakness and Armour Break numbers changed. These live in PoB's Lua data. PoB-PoE2 0.24.0 dev (8909711e, pinned in the pob-redux fork since 10 Dec 2026) already carries 1.0 Critical Weakness, Withered and Fully Broken Armour 25%, plus PoE2 triggers and leech. The rest waits for PoB's 1.0 update; `game_1_0.json` only records them. |
 
 ### What the builder itself applies under 1.0 rules (`exilegen/patch.py`)
 
@@ -35,6 +35,20 @@ PoB's numbers stay untouched. These are changes to code we own, driven by `build
 | Pre-1.0 flags (`builder/archive.py`) | Each build gets `unverified:pre1_0:<flag>` and ranks in tier 1 (kept, below verified). Sources: removed or renamed gems actually socketed, renamed uniques, reworked ascendancy notables or keystones, and a tree audit of the final allocated passives. The audit flags crit nodes on a build that crits, poison or bleed chance on a build that poisons or bleeds, +max charges, Volatility, and radius jewels. Old archives get the gem, unique, notable and keystone flags when replayed. |
 | Report | Shows the game rules and tree version, and a table of pre-1.0 flags. |
 | Tree version | `catalog`, `pobdata` and `gen_conditions` read the newest PoE2 `TreeData/<v>` PoB ships, instead of a hard-coded `0_5`. `tree.json` records `tree_version`. A mutation does not inherit a parent's passive tree grown on another tree version. |
+
+### Creator-meta learnings (10 Dec 2026)
+
+From the pre-launch creator research (project folder `research/meta-1.0/`). These are priors and targets, not
+results: every build is still scored on PoB numbers, and the first 1.0 ladder snapshot should replace them.
+
+| Part | Change |
+|---|---|
+| Token weights | Poison ×1.3 → ×1.5, Exposure ×1.2 → ×1.3, Freeze ×1.25 → ×1.3 (creators build on poison, lightning + cold Exposure and freeze-consume); new block ×1.15 (Shield Wall) and flask ×1.15 (flasks 2-3× stronger). Bleed stays ×1.6 but is marked patch-only: no creator starter uses it. |
+| Nerf flags (`builder_rules.nerfed_1_0`) | Whirling Assault, Ice Shot, Spark, Comet, Cast on Critical, Twister, Sorcery Ward, Advanced Gemology and Hollow Form Technique: a skeleton using one gets `unverified:pre1_0:uses_1_0_nerfed_piece`, since PoB 0.5 data still shows their old strength. |
+| Support prior (`builder_rules.support_prior`, `builder/synth.py`) | After the single-support screen, up to 4 supports from the main skill's creator links, then ladder staples (Magnified Area, Prolonged Duration, Efficiency, Concentrated Area, Elemental Armament, Projectile Acceleration), join the beam pool even when the pinnacle screen ranks them low. They still have to win in the scored sets. Our picks matched ladder staples with a median Jaccard of only 0.11. |
+| Idea source `creator_meta` (`builder/skeletons.py`, `builder/data/creator_meta.json`) | 13 creator picks buildable on 0.5 data (Shield Wall Warbringer/Smith, Galvanic Rounds crossbow, Lightning Arrow Deadeye, four poison/Concoction Pathfinders, Lightning Spear Amazon, Infernalist hounds, Contagion Lich, Fireball, Chronomancer freeze, Whirling Assault Invoker). Weight 0.12 next to the other sources; off under `EXG_GAME_RULES=0.5`. |
+| Floors (`scoring/floors.py` `FLOORS_1_0`, the default under 1.0 rules) | Hard floors unchanged (0.5 ladder p25, provisional). Targets: chaos res 60 (was 30), two mitigation layers (was one), elemental over-cap +10 against Exposure, Chaos Inoculation at ≥ 5k ES. Targets are reported, never exclude a build. |
+| Unarmed skills | `catalog.weapon_ok` accepts "Unarmed" for skills PoB lists with weapon type "None" (Concoctions), which the generator already chose but then rejected. |
 
 On the existing archives, replaying under 1.0 rules flags 23 of 64 feasible builds in `one_button` and 8 of 22 in
 `open`. Most of them socket Inexorable Critical, Pinpoint Critical, Bleed III or Poison II.
@@ -181,7 +195,8 @@ They are not dropped.
 
 ## 8. To do when PoB ships 1.0 data
 
-1. Bump pob-redux to the upstream release that carries the 1.0 tree and gem data. Add `trees/poe2/1_0`.
+1. Bump pob-redux to the upstream release that carries the 1.0 tree and gem data (the fork pins PoB-PoE2 in
+   `pob-sync.toml`; fetch `upstream` first and drop any `patches/poe2/` that upstream PoB has merged). Add `trees/poe2/1_0`.
    The engine already opens new builds on PoB's latest tree.
 2. Rebuild `builder/data/{skills,tree,uniques,parsed_mods}.json` from it (`python3 -m exilegen.builder.catalog --pob ...`).
    `tree.json` then records `"tree_version": "1_0"`, and the pre-1.0 flags and tree audit switch off on their own.

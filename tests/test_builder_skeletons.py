@@ -124,7 +124,8 @@ def test_mutate_respects_constraints(gen):
 
 
 def test_feedback_shifts_sources_and_cells(gen):
-    fb = {"source_weights": {"corpus_prior": 0, "anti_meta": 0, "mutation": 0, "build_around": 1, "mechanics_graph": 0}}
+    fb = {"source_weights": {"corpus_prior": 0, "anti_meta": 0, "mutation": 0, "build_around": 1, "mechanics_graph": 0,
+                          "creator_meta": 0}}
     batch = gen.generate(20, feedback=fb, seed=9)
     assert {s.source for s in batch} == {"build_around"}
     # heavily explored cells are sampled less
