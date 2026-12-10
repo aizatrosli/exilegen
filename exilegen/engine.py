@@ -398,9 +398,16 @@ class Engine:
         return self.op("export_xml")["xml"]
 
     def lua(self, chunk: str) -> Any:
-        """Run a Lua chunk (debug). A string result holding JSON is decoded."""
+        """Run a Lua chunk (debug). A string result holding JSON is decoded (the pobctl backend returns
+        the string as is; the catalog's ModParser pass depends on the decode)."""
         self._mutated = True
-        return self.op("lua", chunk=chunk)
+        r = self.op("lua", chunk=chunk)
+        if isinstance(r, str) and r[:1] in "{[":
+            try:
+                return json.loads(r)
+            except ValueError:
+                return r
+        return r
 
     def raw(self, method: str, params: dict | None = None) -> Any:
         """Call a pob-redux bridge method directly (debug)."""
