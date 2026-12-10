@@ -181,6 +181,23 @@ They are not dropped.
 
 ## 8. To do when PoB ships 1.0 data
 
+One command runs steps 1 to 4 below and checks each one:
+
+```sh
+# real swap (PoB checkout already has TreeData/1_0)
+python3 scripts/swap_tree.py --pob-src ../PathOfBuilding-PoE2 --pob-redux ../pob-redux --version 1_0 --smoke 4
+# before PoB ships it: stage a tree exported from the game files (folder with tree.lua + tree.json)
+python3 scripts/swap_tree.py ... --tree-from /path/to/export/1_0
+# rehearsal, no repo changes: a copy of the 0.5 tree stands in for 1_0
+python3 scripts/swap_tree.py ... --tree-from ../PathOfBuilding-PoE2/src/TreeData/0_5 --dry-run --smoke 2
+```
+
+The script runs these steps in order: stage, then pob-sync with `--tree-assets`, then an engine probe (a new build must open on
+`1_0`), then the catalog rebuild, the conditions scan, the mechanics graph, a check that `patch.data_is_pre_1_0()`
+is False, and an optional smoke run. The rehearsal passed on 10 Dec 2026: all 8 steps passed, and a 2-job smoke run on the stand-in
+tree produced builds with no pre-1.0 flags. The real swap writes pob-redux's `trees/poe2/1_0` and `art.json`, so it
+still needs a pob-redux commit and its golden check.
+
 1. Bump pob-redux to the upstream release that carries the 1.0 tree and gem data. Add `trees/poe2/1_0`.
    The engine already opens new builds on PoB's latest tree.
 2. Rebuild `builder/data/{skills,tree,uniques,parsed_mods}.json` from it (`python3 -m exilegen.builder.catalog --pob ...`).
