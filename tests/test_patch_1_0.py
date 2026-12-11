@@ -214,3 +214,11 @@ def test_unarmed_skills_accept_no_weapon():
     from exilegen.builder import catalog
     assert catalog.weapon_ok({"types": ["Attack"], "weapon_types": ["None"]}, "Unarmed")
     assert not catalog.weapon_ok({"types": ["Attack"], "weapon_types": ["Bow"]}, "Unarmed")
+
+
+def test_poison_chance_flag_needs_real_ailment_damage():
+    a = {"chance_to_poison_or_bleed_from_tree": 3}
+    small = {"stats": {"PoisonChance": 44, "PoisonDPS": 100, "CombinedDPS": 10000}}
+    big = {"stats": {"PoisonChance": 44, "PoisonDPS": 3000, "CombinedDPS": 10000}}
+    assert patch.flags_from_audit(a, small) == []
+    assert patch.flags_from_audit(a, big) == ["chance_to_poison_or_bleed_from_tree"]

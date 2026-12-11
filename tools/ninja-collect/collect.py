@@ -4,10 +4,14 @@ import ninja
 SCR = os.environ.get("EXILEGEN_CACHE", ".cache/ninja/")  # raw responses, plan (not committed)
 DICTS = SCR + "dl/dicts"; os.makedirs(DICTS, exist_ok=True)
 OUT = os.environ.get("EXILEGEN_CORPUS", "data/corpus/poe2/")
-VERSION = "1430-20261113-58818"; OVERVIEW = "forbidden-rites"; LEAGUE = "Forbidden Rites"
+# Snapshot to sample. Defaults are the 0.5 corpus; daily.py sets these from poe.ninja's snapshot list.
+VERSION = os.environ.get("NINJA_VERSION", "1430-20261113-58818")
+OVERVIEW = os.environ.get("NINJA_OVERVIEW", "forbidden-rites")
+LEAGUE = os.environ.get("NINJA_LEAGUE", "Forbidden Rites")
 SEARCH = f"/poe2/api/builds/{VERSION}/search?overview={OVERVIEW}&type=exp"
-N_SKILLS, ASC_PER_SKILL, MIN_COMBO, PER_COMBO = 40, 6, 10, 6
-TOP_OVERALL, PER_CLASS_TOP, TARGET = 100, 5, 1500
+_e = lambda k, d: int(os.environ.get(k, d))
+N_SKILLS, ASC_PER_SKILL, MIN_COMBO, PER_COMBO = _e("NINJA_N_SKILLS", 40), _e("NINJA_ASC_PER_SKILL", 6), _e("NINJA_MIN_COMBO", 10), _e("NINJA_PER_COMBO", 6)
+TOP_OVERALL, PER_CLASS_TOP, TARGET = _e("NINJA_TOP_OVERALL", 100), _e("NINJA_PER_CLASS_TOP", 5), 1500
 PLAN = SCR + "plan.json"
 def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
 def sha(s): return hashlib.sha256(s.encode()).hexdigest()
@@ -130,5 +134,6 @@ def fetch(plan):
     finally:
         f.close()
 if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
     p = json.load(open(PLAN)) if os.path.exists(PLAN) else plan()
     fetch(p)

@@ -31,7 +31,7 @@ from functools import lru_cache
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 GAME_FILE = os.path.join(_HERE, "data", "game_1_0.json")
-TREE_CACHE = os.path.join(_HERE, "builder", "data", "tree.json")
+TREE_CACHE = os.path.join(os.environ.get("EXG_BUILDER_DATA") or os.path.join(_HERE, "builder", "data"), "tree.json")
 FLAG_PREFIX = "unverified:pre1_0:"
 
 # PoB 0.5-era energy constants (the model before 1.0)
@@ -157,15 +157,28 @@ def _stat(doc: dict, *keys) -> float:
     return max([_num(st.get(k)) for k in keys] + [_num(off.get(k[0].lower() + k[1:])) for k in keys])
 
 
+AILMENT_SHARE_MIN = 0.05   # poison + bleed DPS share of the build's DPS that makes tree inflict chance matter
+
+
+def _ailment_share(doc: dict) -> float:
+    """(PoisonDPS + BleedDPS) / CombinedDPS when PoB reports them; else 1 if the build has any poison or bleed
+    chance at all (older stats docs carry only the chances)."""
+    st = (doc or {}).get("stats") or {}
+    tot = _num(st.get("CombinedDPS"))
+    if tot > 0 and ("PoisonDPS" in st or "BleedDPS" in st or "WithPoisonDPS" in st):
+        return (_num(st.get("PoisonDPS")) + _num(st.get("BleedDPS"))) / tot
+    return 1.0 if _stat(doc, "PoisonChance", "BleedChance") > 0 else 0.0
+
+
 def flags_from_audit(audit: dict[str, int], doc: dict | None) -> list[str]:
     """Turn tree-audit counts into flags, but only where the tree source matters for this build:
-    crit nodes when the build crits (>= 10% crit chance, 2+ crit lines), poison/bleed chance when the build
-    poisons/bleeds, any +max-charge node, anything about Volatility."""
+    crit nodes when the build crits (>= 10% crit chance, 2+ crit lines), poison/bleed chance when poison and
+    bleed are 5%+ of its DPS, any +max-charge node, anything about Volatility."""
     doc = doc or {}
     out = []
     if audit.get("crit_from_tree", 0) >= 2 and _stat(doc, "CritChance") >= 10:
         out.append("crit_from_tree")
-    if audit.get("chance_to_poison_or_bleed_from_tree", 0) >= 1 and _stat(doc, "PoisonChance", "BleedChance") > 0:
+    if audit.get("chance_to_poison_or_bleed_from_tree", 0) >= 1 and _ailment_share(doc) >= AILMENT_SHARE_MIN:
         out.append("chance_to_poison_or_bleed_from_tree")
     if audit.get("max_charges_from_tree", 0) >= 1:
         out.append("max_charges_from_tree")

@@ -22,7 +22,8 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+# EXG_BUILDER_DATA points the builder at another cache (scripts/swap_tree.py dry runs)
+DATA_DIR = os.environ.get("EXG_BUILDER_DATA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 DEFAULT_CORPUS = "/mnt/project-files/corpus/poe2/"
 
 DAMAGE_TYPES = ("Physical", "Fire", "Cold", "Lightning", "Chaos")
