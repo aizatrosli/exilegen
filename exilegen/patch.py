@@ -14,6 +14,8 @@ from exilegen/data/game_1_0.json "builder_rules":
   asc_node_status(a, n)     "removed" | "reworked" | None for an ascendancy notable
   energy_rules()            Energy model constants (threshold share cap, ignite share)
   tree_audit(lines, stats)  pre-1.0 flags for a build whose tree is still the 0.5 tree
+  nerfed_piece(sk)          the first skill / ascendancy node / unique the 1.0 patch nerfed beyond PoB 0.5 data
+  support_prior(skill)      support base names the synth beam always considers for a main skill
   record_flags(...)         every pre-1.0 flag for an archived build
 
 When PoB ships the 1.0 tree and the caches are rebuilt from it (catalog --pob), data_is_pre_1_0() turns False
@@ -204,7 +206,49 @@ def skeleton_flags(skeleton: dict) -> list[str]:
         out.append("uses_reworked_ascendancy_node")
     if set(sk.get("keystones") or []) & set(game().get("reworked_keystones") or []):
         out.append("uses_reworked_keystone")
+    if nerfed_piece(sk):
+        out.append("uses_1_0_nerfed_piece")
     return out
+
+
+def nerfed_piece(skeleton: dict) -> str | None:
+    """Name of the first gem, ascendancy node or unique in the skeleton that builder_rules.nerfed_1_0 lists,
+    or None. Main skill, trigger spells and feeder, extra skills and supports all count."""
+    if not is_1_0_rules():
+        return None
+    nf = rules().get("nerfed_1_0", {})
+    sk = skeleton or {}
+    trig = sk.get("trigger") or {}
+    gems = [sk.get("main_skill"), (sk.get("tags") or {}).get("main_skill_name"), trig.get("feeder"),
+            trig.get("meta"), *(trig.get("spells") or []), *(sk.get("extra_skills") or []), *(sk.get("supports") or [])]
+    names = {str(g).lower(): g for g in gems if g}
+    if "metacastoncritplayer" in names:          # meta gems are recorded by id
+        names["cast on critical"] = "Cast on Critical"
+    for g in nf.get("gems") or {}:
+        if g.lower() in names or g.replace(" ", "").lower() + "player" in names:
+            return g
+    for n in sk.get("ascendancy_nodes") or []:
+        if n in (nf.get("ascendancy_nodes") or {}).get(sk.get("ascendancy"), []):
+            return n
+    for u in sk.get("uniques") or []:
+        u = u.get("name") if isinstance(u, dict) else u
+        if u in (nf.get("uniques") or {}):
+            return u
+    return None
+
+
+def support_prior(skill: str | None) -> list[str]:
+    """Support base names (lower case, no I/II/III) the synth beam keeps in its pool for this main skill:
+    the skill's own creator links first, then the staples. Empty under 0.5 rules."""
+    if not is_1_0_rules():
+        return []
+    sp = rules().get("support_prior", {})
+    names = list((sp.get("by_skill") or {}).get(skill or "", [])) + list(sp.get("staples") or [])
+    return list(dict.fromkeys(n.strip().lower() for n in names if n))
+
+
+def support_prior_reserve() -> int:
+    return int(rules().get("support_prior", {}).get("reserve", 0)) if is_1_0_rules() else 0
 
 
 def socketed_gems(skills) -> list[str]:

@@ -18,6 +18,14 @@ from exilegen.builder.runner import Bandit, Runner, RunDirLocked
 
 
 # ---------------------------------------------------------------------------------------------- stubs
+
+@pytest.fixture(autouse=True)
+def _no_1_0_nerf_flags(monkeypatch):
+    """These tests use Spark as a neutral skill; 1.0 lists it as nerfed, which would add a pre-1.0 flag."""
+    from exilegen import patch
+    monkeypatch.setattr(patch, "nerfed_piece", lambda skeleton: None)
+
+
 def sk(main="Spark", asc="Stormweaver", cls="Sorceress", source="corpus_prior", uniques=None, n=0, **kw) -> Skeleton:
     body = json.dumps([main, asc, cls, source, uniques, n, sorted(kw.items())], default=str)
     return Skeleton(id=hashlib.sha1(body.encode()).hexdigest()[:16], cls=cls, ascendancy=asc, main_skill=main,

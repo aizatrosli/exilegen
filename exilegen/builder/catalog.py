@@ -597,4 +597,6 @@ def weapon_ok(skill: dict, weapon_class: str | None) -> bool:
         return True
     if weapon_class is None:
         return True
+    if weapon_class == "Unarmed":
+        return "None" in wt                   # PoB lists "None" for skills used without a weapon (Concoctions)
     return weapon_class in wt or (weapon_class == "Spear2H" and "Spear" in wt)

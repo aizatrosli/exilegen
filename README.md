@@ -10,6 +10,8 @@ Tools and research for an automated Path of Exile 2 build optimiser. The optimis
 | `docs/build-search-design.md` | Search design: encoding, constraints (1-button, no-cast), search methods, ML vs simple algorithms, corpus-guided search, phased plan |
 | `docs/corpus-findings.md` | Main findings from 1,488 poe.ninja ladder builds scored in PoB |
 | `docs/analysis-meta.md`, `docs/analysis-synergy.md` | Detailed corpus analyses |
+| `docs/creator-meta-1.0.md` | Pre-launch 1.0 creator meta research and the engine changes it led to (see `docs/patch-1.0.md`) |
+| `docs/creator-meta-1.0-launch.md` | Launch-day (11 Dec) update: 1.0 tier lists, the new Duelist and Shadow builds, and the seed, weight and nerf-flag changes it led to |
 | `docs/poc-results.md` | Results of the support, tree and 1-button proof-of-concept optimisers |
 | `docs/corpus-collection.md` | How the corpus was sampled: endpoints, strata, snapshot |
 | `tools/ninja-collect/` | Polite (~1 req/s) poe.ninja build sampler. Decodes the protobuf search API and fetches PoB export codes |
@@ -22,6 +24,10 @@ Tools and research for an automated Path of Exile 2 build optimiser. The optimis
 
 Clone `pob-redux` next to this repo (`../pob-redux`). The Rust tools depend on
 `../pob-redux/crates/pob-engine` by path. Then sync PoB-PoE2 data with pob-redux's `pob-sync --dest <dir>` and set `POB_ROOT=<dir>`.
+pob-sync vendors the PoB-PoE2 checkout at `../PathOfBuilding-PoE2` and checks it against the commit pinned in
+pob-redux's `pob-sync.toml` (0.24.0 dev 8909711e since 10 Dec 2026: 1.0 Critical Weakness, Withered, Fully Broken
+Armour, PoE2 triggers and leech; still the 0.5 passive tree). Check that checkout out at the pinned commit first.
+Engine tests compare against the corpus scored on PoB 0.23.1, so a PoB bump can move them by a few percent.
 
 ## Running
 

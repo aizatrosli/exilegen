@@ -10,6 +10,9 @@ Sources (each skeleton records `source` and a one-line `thesis`):
                    ascendancy pairs
   mutation         one-step change of a parent: skill (same tags), unique (same slot / same mechanic),
                    ascendancy (same class), keystone, trigger meta / feeder
+  creator_meta     a 1.0 content-creator pick (data/creator_meta.json: skill, ascendancies, companion skills,
+                   weapon and defence hints) as an anchor and mutation parent; supports come from the synth's
+                   support prior, not from the seed. Off under EXG_GAME_RULES=0.5
 
 Constraints (scoring.constraints DSL) are respected at generation time with a static check (`violations`):
   one_button        the main skill is not a manual skill: meta-gem trigger (+ <=1 manual damaging feeder),
@@ -33,17 +36,20 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import random
 from collections import Counter
 
+from exilegen import patch
 from exilegen.scoring.constraints import Constraint
 
 from . import catalog as catmod
 from . import mechgraph
 from .contracts import Skeleton
 
-SOURCES = ("corpus_prior", "build_around", "mechanics_graph", "anti_meta", "mutation")
-DEFAULT_WEIGHTS = {"corpus_prior": 0.18, "build_around": 0.26, "mechanics_graph": 0.26, "anti_meta": 0.15, "mutation": 0.15}
+SOURCES = ("corpus_prior", "build_around", "mechanics_graph", "anti_meta", "mutation", "creator_meta")
+DEFAULT_WEIGHTS = {"corpus_prior": 0.18, "build_around": 0.26, "mechanics_graph": 0.26, "anti_meta": 0.15, "mutation": 0.15,
+                   "creator_meta": 0.12}
 
 META_INFO = {
     # meta id: (name, needs feeder, modelled by the optimiser's TriggerStep)
@@ -121,6 +127,9 @@ class Generator:
         self.graph = mechgraph.MechGraph(self.cat)
         self.chains = chains if chains is not None else mechgraph.load_chains()
         self.weights = dict(DEFAULT_WEIGHTS, **(weights or {}))
+        if not patch.is_1_0_rules() and "creator_meta" not in (weights or {}):
+            self.weights["creator_meta"] = 0.0       # 1.0 creator picks: keep 0.5 runs reproducible
+        self.creator_seeds = load_creator_seeds()
         self.level, self.budget_tier = level, budget_tier
         self.last_reject: str | None = None          # why the last assemble() returned None
         self.reject_counts: dict[str, int] = {}
@@ -611,6 +620,20 @@ class Generator:
                   f"({self.ninja_skill.get(s['name'], 0)} chars), on {asc}")
         return self.assemble(rng, s, source="corpus_prior", thesis=thesis, constraints=cons, asc=asc)
 
+    def _src_creator_meta(self, rng, cons):
+        seeds = [sd for sd in self.creator_seeds if sd["main_skill"].lower() in self.by_name]
+        if not seeds:
+            return None
+        sd = seeds[rng.randrange(len(seeds))]
+        s = self.by_name[sd["main_skill"].lower()]
+        ascs = [a for a in sd.get("ascendancies") or [] if a in self.cat.ascendancies]
+        asc = ascs[rng.randrange(len(ascs))] if ascs else None
+        extra = [x["id"] for x in (self.by_name.get(n.lower()) or self.cat.skill(n) for n in sd.get("extra_skills") or []) if x]
+        thesis = f"1.0 creator pick: {sd['label']} ({sd.get('why', '')}); pre-launch prediction, scored on 0.5 data"
+        return self.assemble(rng, s, source="creator_meta", thesis=thesis, constraints=cons, asc=asc,
+                             extra_skills=extra, weapon=sd.get("weapon"), defence=sd.get("defence"),
+                             extra_tags={"creator_seed": sd["label"]})
+
     def _compatible_mains(self, ent: mechgraph.Entity, weapon_unique: dict | None) -> list[tuple[dict, float, str]]:
         out = []
         pays = [l for l in ent.consumes.values() if l.payoff > 0]
@@ -907,7 +930,8 @@ class Generator:
         # mutation needs parents: run it last
         order = [s for s in order if s != "mutation"] + [s for s in order if s == "mutation"]
         fns = {"corpus_prior": self._src_corpus_prior, "build_around": self._src_build_around,
-               "mechanics_graph": self._src_mechanics_graph, "anti_meta": self._src_anti_meta}
+               "mechanics_graph": self._src_mechanics_graph, "anti_meta": self._src_anti_meta,
+               "creator_meta": self._src_creator_meta}
         for src in order:
             got = None
             for _ in range(60):
@@ -938,6 +962,15 @@ class Generator:
                 seen.add(got.id)
                 out.append(got)
         return out
+
+
+def load_creator_seeds(path: str | None = None) -> list[dict]:
+    """Seeds of the creator_meta source (data/creator_meta.json); [] when the file is missing."""
+    p = path or os.path.join(catmod.DATA_DIR, "creator_meta.json")
+    try:
+        return list(json.load(open(p, encoding="utf-8")).get("seeds") or [])
+    except (OSError, ValueError):
+        return []
 
 
 def main(argv=None):
