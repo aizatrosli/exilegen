@@ -58,3 +58,15 @@ All search results sort as poe.ninja sorts them by default, which is roughly the
 4. `top-asc:{A}`: the top 5 characters of each of the 31 classes and ascendancies, 76 new after removing duplicates.
 
 The sample contains 93 distinct main skills, 31 classes and 352 skill × class combinations. Levels range from 80 to 100. Because of the stratification, the sample does **not** reflect real popularity. Use `overview.json` for that.
+
+## Daily 1.0 pull (`tools/ninja-collect/daily.py`)
+
+`python3 tools/ninja-collect/daily.py ROOT [--baseline OLD/overview.json] [--max-minutes 8] [--league URL] [--full]`
+
+- Finds the current league from `GET /poe2/api/data/snapshot-versions` (exp type) and `GET /poe2/api/data/build-index-state`. It skips Standard, hardcore, SSF, private and the old 0.x leagues unless `--league` names one; with several, the league with the most characters wins.
+- Pulls a smaller daily sample into `ROOT/runs/<version>/` through `collect.py` (top 100 overall, top 40 skills × their top 3 ascendancies × 4 characters, top 3 per class: about 600 builds, about 12 minutes). `--full` keeps the 0.5 corpus sizes. `collect.py` now reads `NINJA_VERSION`, `NINJA_OVERVIEW`, `NINJA_LEAGUE` and the `NINJA_*` sample sizes from the environment.
+- Collection stops after `--max-minutes` and resumes on the next run, so a scheduler can loop it.
+- When the pull finishes, `tools/analysis/meta/daily_meta.py` writes `report.md` and `shares.csv`: ladder play shares (ascendancy, main skills, all gems, spirit gems, keystones, anointments, items, traits, weapon modes) with the change since the previous snapshot and against the 0.5 baseline, plus the gems most linked to each main skill and the uniques in the sampled PoB codes. It needs no PoB evaluation.
+- Exit codes: 0 report written, 2 no public 1.0 snapshot yet, 3 snapshot unchanged, 4 collection not finished, 5 blocked or failed. `ROOT/state.json` keeps the last check and `ROOT/latest.json` points at the newest report.
+
+PoB evaluation (`tools/corpus-eval/run.sh`, then `analysis/meta/analyse.py` and the synergy scripts) still needs PoB-PoE2 with the 1.0 tree, so it is run separately once that lands.
