@@ -204,3 +204,12 @@ They are not dropped.
 3. Re-run `scoring/gen_conditions.py`. New conditions to cover: Opening Blows, Critical Weakness stacks, multi-consume Freeze and Pin, Decay, Necrotic Poison, and Nightguard.
 4. Re-check the energy model against PoB's new Cast on Critical and Cast on Elemental Ailment numbers.
 5. Re-run the smoke and one-button runs, and compare them with the 0.5 archive.
+
+### Launch-day update (11 Dec)
+
+From `docs/creator-meta-1.0-launch.md`, still pre-launch evidence:
+
+- **Seeds** (`builder/data/creator_meta.json`): dropped Spiral Volley Pathfinder and Fireball. Galvanic Rounds now seeds only Tactician and Witchhunter. Whirling Assault moved to Martial Artist, Chronomancer uses Ice Nova, and Concoction Pathfinder adds Acidic Concoction. New seeds: Permafrost Bolt Witchhunter, Stormblast Bolts Tactician, Ice Shot Deadeye, Falling Thunder Martial Artist, Poisonburst Arrow Chayula and Essence Drain Infernalist.
+- **Token weights:** Bleeding 1.6 → 1.2, because the bleed-chance supports were removed. Frozen 1.3 → 1.4.
+- **Nerf flags:** added Grim Pillars and Supporting Fire, both in Maxroll's RIP tier. Dropped Ice Shot: its 7 shards are a changed value, not a dead archetype.
+- **Not seeded:** Infiltrator traps, Master at Arms Cyclone, Eclipse Assassin and Squire Knight. PoB 0.24.0 parses only about a third of these ascendancies' lines and none of their granted skills.

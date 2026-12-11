@@ -159,9 +159,11 @@ def test_nerfed_piece_flags_skills_nodes_and_meta_ids():
         assert patch.nerfed_piece({"main_skill": "Arc", "ascendancy": "Gemling Legionnaire",
                                    "ascendancy_nodes": ["Advanced Gemology"]}) == "Advanced Gemology"
         assert patch.nerfed_piece({"main_skill": "Arc"}) is None
-        assert "uses_1_0_nerfed_piece" in patch.skeleton_flags({"main_skill": "Ice Shot"})
-    with _rules("0.5"):
+        assert "uses_1_0_nerfed_piece" in patch.skeleton_flags({"main_skill": "Grim Pillars"})
+        # Ice Shot's fixed 7 shards are a changed value, not a dead archetype (11 Dec tier lists)
         assert patch.nerfed_piece({"main_skill": "Ice Shot"}) is None
+    with _rules("0.5"):
+        assert patch.nerfed_piece({"main_skill": "Grim Pillars"}) is None
 
 
 def test_support_prior_puts_skill_links_before_staples():
@@ -179,7 +181,9 @@ def test_creator_weights_shift_towards_poison_exposure_freeze():
     with _rules("1.0"):
         assert patch.graph_weight("enemy:Poisoned") == 1.5
         assert patch.graph_weight("enemy:Exposed") == 1.3
-        assert patch.graph_weight("enemy:Frozen") == 1.3
+        assert patch.graph_weight("enemy:Frozen") == 1.4
+        # bleed-chance supports removed (11 Dec): bleed no longer outranks poison
+        assert patch.graph_weight("enemy:Bleeding") < patch.graph_weight("enemy:Poisoned")
         assert patch.graph_weight("block") > 1 and patch.graph_weight("flask") > 1
 
 

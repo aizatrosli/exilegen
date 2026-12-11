@@ -198,8 +198,8 @@
     "graph_token_weights": {
       "note": "Multiplier on a token's specificity in builder/mechgraph.py: how much a chain through this token is worth in 1.0 relative to 0.5. Damped (square root of the raw ratio) because inflicting the state also got harder or the raw ratio ignores application.",
       "enemy:Bleeding": {
-        "w": 1.6,
-        "why": "Bleed magnitude 30% (was 15%) and 8 s on monsters (was 5 s): 3.2x damage per bleed, but chance to Bleed left the tree. Patch-only: no 1.0 creator starter is built on bleed, so recheck against the first 1.0 ladder"
+        "w": 1.2,
+        "why": "Bleed magnitude 30% (was 15%) and 8 s on monsters (was 5 s), but chance to Bleed left the tree and (per Goratha, 11 Dec) the bleed-chance supports were removed, which breaks Herald of Blood setups. Lowered from 1.6: Bleed Rake Amazon is D on Maxroll and the only bleed starter (Master at Arms) gets bleed from an ascendancy PoB cannot score yet"
       },
       "enemy:Poisoned": {
         "w": 1.5,
@@ -218,8 +218,8 @@
         "why": "Fully Broken Armour 25% phys taken (was 20%), 15 s (was 12 s); tree sources removed"
       },
       "enemy:Frozen": {
-        "w": 1.3,
-        "why": "Freeze can be consumed up to 3 times on unique and 2 on rare enemies. Raised from 1.25: freeze-consume builds (Chronomancer, Permafrost Bolts) recur in the creator picks"
+        "w": 1.4,
+        "why": "Freeze can be consumed up to 3 times on unique and 2 on rare enemies. Raised from 1.25: freeze-consume builds (Chronomancer, Permafrost Bolts) recur in the creator picks. Raised to 1.4 (11 Dec): freeze then detonate or consume is the most common payoff loop in readable 1.0 builds (Permafrost Bolts into Fragmentation Rounds, Freezing into Concussive Trap, Ice Shot)"
       },
       "enemy:Pinned": {
         "w": 1.15,
@@ -259,15 +259,16 @@
       }
     },
     "nerfed_1_0": {
-      "note": "Skills, ascendancy nodes and uniques whose 1.0 change PoB 0.5 data does not carry and that creators expect to fall. A skeleton that uses one gets the pre-1.0 flag uses_1_0_nerfed_piece, so its 0.5 score ranks as unverified.",
+      "note": "Skills, ascendancy nodes and uniques whose 1.0 change PoB 0.5 data does not carry and that creators expect to fall. A skeleton that uses one gets the pre-1.0 flag uses_1_0_nerfed_piece, so its 0.5 score ranks as unverified. Ice Shot was dropped on 11 Dec: its 7 shards are a changed value, not a dead archetype (Maxroll A, Fubgun 'survived').",
       "gems": {
         "Whirling Assault": "area per level removed and 1.5 s added attack time",
-        "Ice Shot": "fires a fixed 7 shards",
         "Spark": "can hit the same target only once per second",
         "Comet": "2.4 s cast time",
         "Cast on Critical": "hidden Energy multiplier removed",
         "Twister": "confirmed nerf (Gemling Twister)",
-        "Sorcery Ward": "barrier capped at 5,000 (was about 32,000)"
+        "Sorcery Ward": "barrier capped at 5,000 (was about 32,000)",
+        "Grim Pillars": "Grim Pillars spell totems are in Maxroll's 1.0 RIP tier",
+        "Supporting Fire": "Supporting Fire Tactician is in Maxroll's 1.0 RIP tier"
       },
       "ascendancy_nodes": {
         "Gemling Legionnaire": ["Advanced Gemology"],
