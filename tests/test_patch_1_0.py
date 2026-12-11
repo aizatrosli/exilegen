@@ -222,3 +222,26 @@ def test_poison_chance_flag_needs_real_ailment_damage():
     big = {"stats": {"PoisonChance": 44, "PoisonDPS": 3000, "CombinedDPS": 10000}}
     assert patch.flags_from_audit(a, small) == []
     assert patch.flags_from_audit(a, big) == ["chance_to_poison_or_bleed_from_tree"]
+
+
+# ---------------------------------------------------------------------------------------------- official 1.0 uniques
+def test_official_uniques_1_0_loaded():
+    from exilegen import patch
+    u = patch.official_uniques_1_0()
+    assert len(u) >= 22
+    assert u["Kaom's Roots"]["status_1_0"] == "new"
+    assert u["Benevolence"]["renamed_from"] == "Keeper's Oblation"
+    assert any(s["name"] == "Beetle Swarm" for s in u["Beetlebite"]["granted_skills"])
+    for r in u.values():
+        assert r["base"] and r["explicit_mods"], r["name"]
+        assert not any("[" in m for m in r["explicit_mods"]), r["name"]   # wiki-style tags stripped
+
+
+def test_reworked_unique_flag():
+    from exilegen import patch
+    assert patch.reworked_unique("Alpha's Howl")["base"] == "Plumed Cap"
+    assert patch.reworked_unique("Keeper's Oblation")["name"] == "Benevolence"
+    assert patch.reworked_unique("Kaom's Roots") is None          # new in 1.0, not in PoB 0.5
+    assert patch.reworked_unique("The Anvil") is None
+    assert "uses_reworked_unique" in patch.skeleton_flags({"uniques": [{"name": "Thunderstep"}]})
+    assert "uses_reworked_unique" not in patch.skeleton_flags({"uniques": ["The Anvil"]})

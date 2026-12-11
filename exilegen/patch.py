@@ -17,6 +17,8 @@ from exilegen/data/game_1_0.json "builder_rules":
   nerfed_piece(sk)          the first skill / ascendancy node / unique the 1.0 patch nerfed beyond PoB 0.5 data
   support_prior(skill)      support base names the synth beam always considers for a main skill
   record_flags(...)         every pre-1.0 flag for an archived build
+  official_uniques_1_0()    uniques GGG published with full 1.0 text (data/uniques_1_0.jsonl, fullrelease page)
+  reworked_unique(name)     the 1.0 record of a PoB 0.5 unique whose text changed in 1.0, or None
 
 When PoB ships the 1.0 tree and the caches are rebuilt from it (catalog --pob), data_is_pre_1_0() turns False
 and the pre-1.0 flags stop: nothing else needs to change.
@@ -31,6 +33,7 @@ from functools import lru_cache
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 GAME_FILE = os.path.join(_HERE, "data", "game_1_0.json")
+UNIQUES_1_0_FILE = os.path.join(_HERE, "data", "uniques_1_0.jsonl")
 TREE_CACHE = os.path.join(os.environ.get("EXG_BUILDER_DATA") or os.path.join(_HERE, "builder", "data"), "tree.json")
 FLAG_PREFIX = "unverified:pre1_0:"
 
@@ -202,6 +205,8 @@ def skeleton_flags(skeleton: dict) -> list[str]:
         out.append("uses_removed_or_renamed_gem")
     if any((u.get("name") if isinstance(u, dict) else u) in ren.get("uniques", {}) for u in sk.get("uniques") or []):
         out.append("uses_renamed_unique")
+    if any(reworked_unique(u.get("name") if isinstance(u, dict) else u) for u in sk.get("uniques") or []):
+        out.append("uses_reworked_unique")
     if any(asc_node_status(sk.get("ascendancy"), n) for n in sk.get("ascendancy_nodes") or []):
         out.append("uses_reworked_ascendancy_node")
     if set(sk.get("keystones") or []) & set(game().get("reworked_keystones") or []):
@@ -234,6 +239,31 @@ def nerfed_piece(skeleton: dict) -> str | None:
         u = u.get("name") if isinstance(u, dict) else u
         if u in (nf.get("uniques") or {}):
             return u
+    return None
+
+
+@lru_cache(maxsize=1)
+def official_uniques_1_0() -> dict[str, dict]:
+    """Uniques with full 1.0 text from the official Full Release page, by 1.0 name. Each record says whether it
+    is new in 1.0, renamed, or a rework of a unique PoB 0.5 already has (status_1_0, renamed_from)."""
+    if not os.path.exists(UNIQUES_1_0_FILE):
+        return {}
+    out = {}
+    for ln in open(UNIQUES_1_0_FILE, encoding="utf-8"):
+        if ln.strip():
+            r = json.loads(ln)
+            out[r["name"]] = r
+    return out
+
+
+def reworked_unique(name: str | None) -> dict | None:
+    """The official 1.0 record for a unique as PoB 0.5 names it, when 1.0 changed its text (reworked or
+    renamed). None for uniques the official data does not cover and for brand-new 1.0 uniques."""
+    if not name:
+        return None
+    for r in official_uniques_1_0().values():
+        if (r.get("in_pob_0_5") or r.get("renamed_from")) and name in (r["name"], r.get("renamed_from")):
+            return r
     return None
 
 

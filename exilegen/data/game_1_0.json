@@ -186,6 +186,7 @@
     "max_charges_from_tree": "+max charges beyond the surviving +1 notables: gone in 1.0",
     "radius_jewel": "radius jewels now cover 30% less",
     "uses_removed_or_renamed_gem": "see builder/data/removed.json gems and renamed_1_0",
+    "uses_reworked_unique": "a unique whose 1.0 text is published in data/uniques_1_0.jsonl (official Full Release page) and differs from the PoB 0.5 version",
     "relies_on_volatility": "Volatility no longer exists",
     "seven_pillars_resistance": "the +5% all elemental resistances Interlude reward is gone: the 75% res floor now has to come from gear",
     "uses_renamed_unique": "a unique renamed in 1.0: check its 1.0 text",
