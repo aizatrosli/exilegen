@@ -16,8 +16,8 @@ import ninja
 
 # Daily sample: smaller than the 0.5 corpus (about 600 builds, ~12 min at 1 req/s). --full uses collect.py defaults.
 DAILY = {"NINJA_N_SKILLS": "40", "NINJA_ASC_PER_SKILL": "3", "NINJA_PER_COMBO": "4", "NINJA_TOP_OVERALL": "100", "NINJA_PER_CLASS_TOP": "3"}
-SKIP_WORDS = ("standard", "hardcore", "hc ", "ssf", "ruthless", "exilecon", "(pl")
-OLD = ("forbidden rites", "runes of aldur")
+SKIP_WORDS = ("hardcore", "hc ", "ssf", "ruthless", "exilecon", "(pl")
+OLD = ("forbidden rites", "runes of aldur", "early access")
 
 
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -51,6 +51,9 @@ def discover(league=None):
         elif any(w in low for w in SKIP_WORDS) or any(o in low for o in OLD) or s.get("isPrivate"):
             continue
         cands.append({"league": name, "url": url, "version": ver, "overview": ovw, "total": totals.get(url)})
+    # 1.0 may launch without a challenge league, so Standard counts, but a challenge league wins over it.
+    if not league and any("standard" not in (c["url"] + c["league"]).lower() for c in cands):
+        cands = [c for c in cands if "standard" not in (c["url"] + c["league"]).lower()]
     diag["candidates"] = cands
     cands.sort(key=lambda c: -(c["total"] or 0))
     return (cands[0] if cands else None), diag
