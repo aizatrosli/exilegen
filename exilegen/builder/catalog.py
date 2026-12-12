@@ -67,7 +67,9 @@ def _read_bases(pob_root: str) -> dict[str, dict]:
             t = re.search(r'\ttype = "([^"]+)"', b)
             st = re.search(r'\tsubType = "([^"]+)"', b)
             tags = re.search(r'tags = \{(.*?)\}', b)
-            out[m.group(1)] = {"type": t.group(1) if t else None, "subType": st.group(1) if st else None,
+            # PoB 0.25+ keys bases by metadata path ("Metadata/Items/...") and carries the name inside
+            nm = re.search(r'^\tname = "([^"]+)"', b, re.M)
+            out[nm.group(1) if nm else m.group(1)] = {"type": t.group(1) if t else None, "subType": st.group(1) if st else None,
                                "tags": re.findall(r'(\w+) = true', tags.group(1)) if tags else []}
     return out
 

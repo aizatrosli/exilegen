@@ -126,7 +126,7 @@
 ],
 "base_subtype": null,
 "granted_skill_ids": [
-"UniqueBreachLightningBoltPlayer"
+"LightningBoltPlayer"
 ]
 },
 {
@@ -11426,7 +11426,7 @@
 ],
 "base_subtype": null,
 "granted_skill_ids": [
-"UniqueBreachLightningBoltPlayer",
+"LightningBoltPlayer",
 "SparkPlayer"
 ]
 },
@@ -11833,7 +11833,7 @@
 "base_type": "Talisman",
 "weapon_class": "Talisman",
 "slot": "Weapon 1",
-"two_handed": false,
+"two_handed": true,
 "file": "talisman.lua",
 "implicits": [],
 "lines": [
@@ -11861,7 +11861,7 @@
 "base_type": "Talisman",
 "weapon_class": "Talisman",
 "slot": "Weapon 1",
-"two_handed": false,
+"two_handed": true,
 "file": "talisman.lua",
 "implicits": [],
 "lines": [
@@ -11891,7 +11891,7 @@
 "base_type": "Talisman",
 "weapon_class": "Talisman",
 "slot": "Weapon 1",
-"two_handed": false,
+"two_handed": true,
 "file": "talisman.lua",
 "implicits": [
 "Grants Skill: Level (1-20) Molten Crash",
@@ -11927,7 +11927,7 @@
 "base_type": "Talisman",
 "weapon_class": "Talisman",
 "slot": "Weapon 1",
-"two_handed": false,
+"two_handed": true,
 "file": "talisman.lua",
 "implicits": [
 "Grants Skill: Level (1-20) Cackling Companions",
@@ -11962,7 +11962,7 @@
 "base_type": "Talisman",
 "weapon_class": "Talisman",
 "slot": "Weapon 1",
-"two_handed": false,
+"two_handed": true,
 "file": "talisman.lua",
 "implicits": [
 "Grants Skill: Level (1-20) Sanguine Revelry"
@@ -11996,7 +11996,7 @@
 "base_type": "Talisman",
 "weapon_class": "Talisman",
 "slot": "Weapon 1",
-"two_handed": false,
+"two_handed": true,
 "file": "talisman.lua",
 "implicits": [],
 "lines": [

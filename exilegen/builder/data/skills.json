@@ -5220,6 +5220,73 @@
 "asc_granted": []
 },
 {
+"id": "CorpsewadeCorpseCloudPlayer",
+"name": "Decompose",
+"gem_id": "Metadata/Items/Gems/SkillGemCorpsewadeCorpseCloud",
+"tier": 0,
+"is_gem": true,
+"hidden": false,
+"types": [
+"Spell",
+"Damage",
+"Area",
+"Trappable",
+"Totemable",
+"Mineable",
+"AreaSpell",
+"Chaos",
+"UsableWhileMoving",
+"Duration",
+"CreatesGroundEffect",
+"Limit",
+"TargetsDestructibleCorpses",
+"Fire",
+"Triggerable",
+"Triggered",
+"InbuiltTrigger"
+],
+"gem_tags": [
+"grants_active_skill",
+"spell",
+"area",
+"trigger",
+"fire",
+"chaos",
+"duration"
+],
+"cast_time": 0.8,
+"weapon_types": [],
+"description": "Consume a Corpse to create a cloud of flammable Poisonous gas. Any Burning effects or Detonator skills will explode the gas cloud, creating a fiery explosion.",
+"file": "act_int.lua",
+"stat_ids": [
+"active_skill_base_area_of_effect_radius",
+"active_skill_ground_effect_area_of_effect_+%_final_per_second",
+"active_skill_ground_effect_area_of_effect_+%_final_per_second_max",
+"base_skill_effect_duration",
+"can_perform_skill_while_moving",
+"corpse_cloud_statset_0",
+"corpse_cloud_statset_1",
+"corpse_explosion_monster_life_permillage_chaos",
+"explosion_delay_ms",
+"ground_caustic_art_variation",
+"is_area_damage",
+"movement_speed_+%_final_while_performing_action",
+"movement_speed_acceleration_+%_per_second_while_performing_action",
+"movement_speed_while_performing_action_locked_duration_%",
+"number_of_poison_cloud_allowed",
+"quality_display_base_skill_effect_duration_is_gem",
+"spell_maximum_base_fire_damage",
+"spell_minimum_base_fire_damage",
+"spread_contagion_base_radius_when_using_corpse"
+],
+"damage_types": [
+"Fire",
+"Chaos"
+],
+"granted_by": [],
+"asc_granted": []
+},
+{
 "id": "DespairPlayer",
 "name": "Despair",
 "gem_id": "Metadata/Items/Gems/SkillGemDespair",
@@ -5613,6 +5680,75 @@
 "asc_granted": []
 },
 {
+"id": "UniqueDuskVigilTriggeredBlazingClusterPlayer",
+"name": "Ember Fusillade",
+"gem_id": "Metadata/Items/Gems/SkillGemUniqueDuskVigilTriggeredBlazingCluster",
+"tier": 0,
+"is_gem": true,
+"hidden": false,
+"types": [
+"Spell",
+"Damage",
+"Fire",
+"Projectile",
+"Duration",
+"Unleashable",
+"UsableWhileMoving",
+"Area",
+"AreaSpell",
+"Triggerable",
+"Triggered",
+"InbuiltTrigger"
+],
+"gem_tags": [
+"intelligence",
+"grants_active_skill",
+"spell",
+"area",
+"projectile",
+"trigger",
+"fire",
+"duration",
+"repeatable"
+],
+"cast_time": 0.4,
+"weapon_types": [],
+"description": "Conjure a blazing Ember that hovers above you. After a short duration, the Ember launches at an enemy, dealing Fire damage in an area on impact and prioritising the last enemy targeted. Recasting this spell resets the duration for all active Embers. Multiple Embers fired in the same Fusillade will attempt to target different enemies. Consumes a Lightning Infusion if possible to cause the entire Fu",
+"file": "act_int.lua",
+"stat_ids": [
+"active_skill_base_area_of_effect_radius",
+"active_skill_consumes_a_lightning_infusion",
+"base_is_projectile",
+"base_skill_effect_duration",
+"blazing_cluster_delay_between_projectiles_ms",
+"blazing_cluster_maximum_number_of_projectiles_allowed",
+"blazing_cluster_subsequent_targeting_radius",
+"can_perform_skill_while_moving",
+"ember_fusillade_damage_+%_final_per_ember_fired",
+"ember_fusillade_statset_0",
+"ember_fusillade_statset_1",
+"ember_fusillade_statset_2",
+"is_area_damage",
+"movement_speed_+%_final_while_performing_action",
+"movement_speed_acceleration_+%_per_second_while_performing_action",
+"movement_speed_while_performing_action_locked_duration_%",
+"number_of_chains",
+"precise_cursor_targeting_uses_contact_point_height_offset",
+"projectile_uses_contact_position",
+"quality_display_ember_fusilade_is_gem",
+"spell_maximum_base_fire_damage",
+"spell_maximum_base_lightning_damage",
+"spell_minimum_base_fire_damage",
+"spell_minimum_base_lightning_damage",
+"triggered_on_spell_cast_%"
+],
+"damage_types": [
+"Fire"
+],
+"granted_by": [],
+"asc_granted": []
+},
+{
 "id": "EnfeeblePlayer",
 "name": "Enfeeble",
 "gem_id": "Metadata/Items/Gems/SkillGemEnfeeble",
@@ -5788,7 +5924,12 @@
 "Physical"
 ],
 "granted_by": [],
-"asc_granted": []
+"asc_granted": [
+[
+"Blood Mage",
+"Blood Barbs"
+]
+]
 },
 {
 "id": "EyeOfWinterPlayer",
@@ -8049,7 +8190,10 @@
 "damage_types": [
 "Lightning"
 ],
-"granted_by": [],
+"granted_by": [
+"Choir of the Storm",
+"Earthbound"
+],
 "asc_granted": []
 },
 {
@@ -8107,10 +8251,7 @@
 "damage_types": [
 "Lightning"
 ],
-"granted_by": [
-"Choir of the Storm",
-"Earthbound"
-],
+"granted_by": [],
 "asc_granted": []
 },
 {
@@ -10188,6 +10329,80 @@
 "granted_by": [
 "Earthbound"
 ],
+"asc_granted": []
+},
+{
+"id": "UniqueEarthboundTriggeredSparkPlayer",
+"name": "Spark",
+"gem_id": "Metadata/Items/Gems/SkillGemUniqueEarthboundTriggeredSpark",
+"tier": 0,
+"is_gem": true,
+"hidden": false,
+"types": [
+"Spell",
+"Projectile",
+"ProjectilesFromUser",
+"Damage",
+"Duration",
+"Trappable",
+"Totemable",
+"Mineable",
+"Multicastable",
+"Triggerable",
+"Triggered",
+"InbuiltTrigger",
+"Lightning",
+"Unleashable",
+"Invokable",
+"UsableWhileMoving",
+"Cold"
+],
+"gem_tags": [
+"intelligence",
+"grants_active_skill",
+"spell",
+"projectile",
+"trigger",
+"lightning",
+"cold",
+"duration",
+"repeatable"
+],
+"cast_time": 0.7,
+"weapon_types": [],
+"description": "Launch a spray of sparking Projectiles that travel erratically along the ground until they hit an enemy or expire. Consumes a Cold Infusion if possible to fire many sparks in a circle.",
+"file": "act_int.lua",
+"stat_ids": [
+"base_is_projectile",
+"base_number_of_projectiles",
+"base_projectile_speed_+%",
+"base_skill_effect_duration",
+"base_spell_cast_time_ms",
+"can_perform_skill_while_moving",
+"check_for_targets_between_initiator_and_projectile_source",
+"damage_hit_effect_index",
+"movement_speed_+%_final_while_performing_action",
+"movement_speed_acceleration_+%_per_second_while_performing_action",
+"movement_speed_while_performing_action_locked_duration_%",
+"projectile_uses_contact_direction",
+"projectile_uses_contact_position",
+"projectiles_nova",
+"projectiles_should_collide_with_flying_monsters",
+"spark_min_time_between_target_clearing_ms",
+"spark_pathing_width_bounds",
+"spark_statset_0",
+"spark_statset_1",
+"spell_maximum_base_cold_damage",
+"spell_maximum_base_lightning_damage",
+"spell_minimum_base_cold_damage",
+"spell_minimum_base_lightning_damage",
+"triggered_on_killing_shocked_enemy_%_with_enemy_location_as_origin"
+],
+"damage_types": [
+"Cold",
+"Lightning"
+],
+"granted_by": [],
 "asc_granted": []
 },
 {
@@ -19162,6 +19377,35 @@
 "MeleeSingleTarget",
 "Melee",
 "ProjectilesFromUser",
+"AttackInPlace",
+"Melee",
+"MeleeSingleTarget",
+"Area"
+],
+"gem_tags": [],
+"cast_time": 1.0,
+"weapon_types": [],
+"description": "",
+"file": "minion.lua",
+"stat_ids": [
+"action_attack_or_cast_time_uses_animation_length",
+"is_area_damage",
+"skill_stat_descriptions"
+],
+"damage_types": [],
+"granted_by": [],
+"asc_granted": []
+},
+{
+"id": "GAManifestWeaponTalismanRake",
+"name": "Talisman Rake",
+"gem_id": null,
+"tier": null,
+"is_gem": false,
+"hidden": true,
+"types": [
+"Triggerable",
+"Attack",
 "AttackInPlace",
 "Melee",
 "MeleeSingleTarget",
@@ -36471,6 +36715,55 @@
 },
 {
 "id": "TriggeredEmpoweredSparkPlayer",
+"name": "Empowered Sparks",
+"gem_id": null,
+"tier": null,
+"is_gem": false,
+"hidden": true,
+"types": [
+"SkillGrantedBySupport",
+"Lightning",
+"Projectile",
+"Triggered",
+"Triggerable",
+"Duration",
+"InbuiltTrigger"
+],
+"gem_tags": [],
+"cast_time": 1.0,
+"weapon_types": [],
+"description": "",
+"file": "sup_int.lua",
+"stat_ids": [
+"active_skill_consumes_a_cold_infusion",
+"base_is_projectile",
+"base_number_of_projectiles",
+"base_skill_effect_duration",
+"check_for_targets_between_initiator_and_projectile_source",
+"damage_hit_effect_index",
+"projectile_uses_contact_direction",
+"projectile_uses_contact_position",
+"projectiles_nova",
+"projectiles_should_collide_with_flying_monsters",
+"skill_triggered_manually_by_other_skill",
+"spark_min_time_between_target_clearing_ms",
+"spark_pathing_width_bounds",
+"spell_maximum_base_cold_damage",
+"spell_maximum_base_lightning_damage",
+"spell_minimum_base_cold_damage",
+"spell_minimum_base_lightning_damage",
+"triggerable_in_any_set",
+"triggered_empowered_spark_statset_0",
+"triggered_empowered_spark_statset_1"
+],
+"damage_types": [
+"Lightning"
+],
+"granted_by": [],
+"asc_granted": []
+},
+{
+"id": "TriggeredEmpoweredSparkPlayerTwo",
 "name": "Empowered Sparks",
 "gem_id": null,
 "tier": null,

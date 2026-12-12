@@ -123,6 +123,13 @@ def main(argv=None) -> int:
     ap.add_argument("--corpus", default="/mnt/project-files/corpus/poe2/")
     ap.add_argument("--smoke", type=int, default=0, help="builder jobs to run on the new data (0 = skip)")
     ap.add_argument("--dry-run", action="store_true", help="scratch folder only; undo staging at the end")
+    ap.add_argument("--no-tree-art", action="store_true",
+                    help="sync without --tree-assets and with art.json set aside: the engine and builder work, "
+                         "the app has no tree art (PoB 0.25 ships webp sheets pob-redux cannot decode yet)")
+    ap.add_argument("--skip-sync", action="store_true", help="--dest already holds the synced PoB")
+    ap.add_argument("--allow-mismatch", action="store_true", help="PoB checkout differs from pob-sync.toml's pin")
+    ap.add_argument("--skip-patch", action="append", default=[],
+                    help="pob-redux patch file name to leave out of the sync (already upstream); repeatable")
     a = ap.parse_args(argv)
     v = a.version
     pob_src, redux = os.path.abspath(a.pob_src), os.path.abspath(a.pob_redux)
@@ -147,11 +154,29 @@ def main(argv=None) -> int:
             staging.stage(os.path.abspath(a.tree_from))
         # 2. sync
         # --tree-assets: a new newest tree needs its art decoded and recorded (trees/poe2/art.json)
-        sync = ["cargo", "run", "-q", "-p", "pob-sync", "--", "--source", pob_src, "--dest", dest, "--tree-assets"]
-        if staging:
+        sync = ["cargo", "run", "-q", "-p", "pob-sync", "--", "--source", pob_src, "--dest", dest]
+        if not a.no_tree_art:
+            sync.append("--tree-assets")
+        if staging or a.allow_mismatch:
             sync.append("--allow-commit-mismatch")
-        out = run(sync, cwd=redux)
-        summary["sync"] = [ln for ln in out.splitlines() if ln.startswith(("synced", "  "))][:3]
+        art = os.path.join(redux, "trees", "poe2", "art.json")
+        aside = []
+        if a.no_tree_art and os.path.exists(art):
+            aside.append((art, art + ".swap-aside"))
+        for name in a.skip_patch:
+            pp = os.path.join(redux, "patches", "poe2", name)
+            if not os.path.exists(pp):
+                raise SystemExit(f"no patch {pp}")
+            aside.append((pp, pp + ".swap-aside"))
+        if not a.skip_sync:
+            for src, tmp in aside:
+                os.replace(src, tmp)
+            try:
+                out = run(sync, cwd=redux)
+            finally:
+                for src, tmp in aside:
+                    os.replace(tmp, src)
+            summary["sync"] = [ln for ln in out.splitlines() if ln.startswith(("synced", "  "))][:3]
         if not os.path.isfile(os.path.join(dest, "TreeData", v, "tree.lua")):
             raise SystemExit(f"sync did not produce TreeData/{v}: PoB has no {v} tree yet (stage one with --tree-from)")
         # 3. engine

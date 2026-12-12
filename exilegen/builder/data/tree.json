@@ -1,5 +1,5 @@
 {
-"tree_version": "0_5",
+"tree_version": "1_0",
 "classes": {
 "Ranger": [
 "Deadeye",
@@ -14,6 +14,10 @@
 "Titan",
 "Warbringer",
 "Smith of Kitava"
+],
+"Duelist": [
+"Master at Arms",
+"Knight"
 ],
 "Mercenary": [
 "Tactician",
@@ -34,6 +38,10 @@
 "Stormweaver",
 "Chronomancer",
 "Disciple of Varashta"
+],
+"Shadow": [
+"Assassin",
+"Infiltrator"
 ],
 "Monk": [
 "Martial Artist",
@@ -78,8 +86,7 @@
 "name": "Gathering Winds",
 "id": "30",
 "stats": [
-"Gain Tailwind on Skill use",
-"Lose all Tailwind when Hit"
+"Gain Tailwind on Skill use"
 ]
 },
 {
@@ -145,14 +152,14 @@
 "id": "61991",
 "stats": [
 "Cannot be Heavy Stunned while Sprinting",
-"30% less Movement Speed Penalty from using Skills while moving"
+"40% less Movement Speed Penalty from using Skills while moving"
 ]
 },
 {
 "name": "Sustainable Practices",
 "id": "40",
 "stats": [
-"50% of Evasion Rating also grants Elemental Damage reduction"
+"60% of Evasion Rating also grants Elemental Damage reduction"
 ]
 },
 {
@@ -190,7 +197,9 @@
 "name": "Elemental Surge",
 "id": "7979",
 "stats": [
-"When you Consume a Charge, Trigger Elemental Surge to gain 3 Lightning Surges",
+"When you Consume a Charge, Trigger Elemental Surge to gain 1 Fire Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain 1 Cold Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain 1 Lightning Surge",
 "Grants Skill: Elemental Surge"
 ]
 },
@@ -222,7 +231,7 @@
 "id": "55796",
 "stats": [
 "Reveal Weaknesses against Rare and Unique enemies",
-"50% more damage against enemies with an Open Weakness"
+"25% more damage against enemies with an Open Weakness"
 ]
 },
 {
@@ -237,9 +246,9 @@
 "name": "Surging Avatar",
 "id": "42441",
 "stats": [
-"When you Consume a Charge, Trigger Elemental Surge to gain 2 Fire Surges",
-"When you Consume a Charge, Trigger Elemental Surge to gain 2 Cold Surges",
-"Gain 1 fewer Lightning Surge from Triggering Elemental Surge"
+"When you Consume a Charge, Trigger Elemental Surge to gain 1 Fire Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain 1 Cold Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain 1 Lightning Surge"
 ]
 }
 ]
@@ -276,10 +285,12 @@
 ]
 },
 {
-"name": "The Catha's Balance",
-"id": "765",
+"name": "The Catha's Guidance",
+"id": "27773",
 "stats": [
-"Companions gain added Attack damage equal to 60% of your main hand Weapon's damage"
+"Gain a Vivid Wisp when Vivid Stampede ends",
+"Stags deal 20% more damage per leap",
+"Stags have 20% more Shock Magnitude per leap"
 ]
 },
 {
@@ -292,12 +303,10 @@
 ]
 },
 {
-"name": "The M\u00f3rrigan's Guidance",
-"id": "27773",
+"name": "The M\u00f3rrigan's Balance",
+"id": "765",
 "stats": [
-"Gain a Vivid Wisp when Vivid Stampede ends",
-"Stags deal 20% more damage per leap",
-"Stags have 20% more Shock Magnitude per leap"
+"Companions gain added Attack damage equal to 60% of your main hand Weapon's damage"
 ]
 },
 {
@@ -366,7 +375,7 @@
 "name": "Mind Phylacteries",
 "id": "18280",
 "stats": [
-"Can instead consume 25% of maximum Mana to trigger Charms with insufficient charges"
+"Can instead consume 20% of maximum Mana to trigger Charms with insufficient charges"
 ]
 },
 {
@@ -387,6 +396,8 @@
 "name": "Wildwood Persistence",
 "id": "62804",
 "stats": [
+"Elemental Damage also Contributes to Bleeding Magnitude",
+"Immune to Corrupted Blood",
 "10% increased Life Recovery rate per 5% missing Unreserved Life"
 ]
 }
@@ -422,7 +433,7 @@
 "name": "Earthbreaker",
 "id": "42275",
 "stats": [
-"25% chance for Slam Skills you use yourself to cause an additional Aftershock"
+"35% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
 ]
 },
 {
@@ -502,7 +513,7 @@
 "name": "Turtle Charm",
 "id": "52068",
 "stats": [
-"You take 20% of damage from Blocked Hits",
+"You take 15% of damage from Blocked Hits",
 "Maximum Block chance is 75%"
 ]
 },
@@ -511,14 +522,14 @@
 "id": "47097",
 "stats": [
 "Warcries Explode Corpses dealing 25% of their Life as Physical Damage",
-"Ignore Warcry Cooldowns"
+"Warcries do not expend their Cooldown when used"
 ]
 },
 {
 "name": "Wooden Wall",
 "id": "40915",
 "stats": [
-"20% of Damage from Hits is taken from your nearest Totem's Life before you"
+"30% of Damage from Hits is taken from your nearest Totem's Life before you"
 ]
 }
 ]
@@ -656,6 +667,284 @@
 }
 ]
 },
+"Master at Arms": {
+"name": "Master at Arms",
+"class": "Duelist",
+"notables": [
+{
+"name": "Avalanche",
+"id": "26959",
+"stats": [
+"Tempests destroyed by Projectiles Trigger Icy Slam under enemies within their radius"
+]
+},
+{
+"name": "Deadly Current",
+"id": "2349",
+"stats": [
+"Brinerot Arc Chains an additional time",
+"Conduit of the Stormy Seas creates two Conduits"
+]
+},
+{
+"name": "Defensive Styles",
+"id": "57008",
+"stats": []
+},
+{
+"name": "Forged in Pain",
+"id": "52449",
+"stats": [
+"Molten Eruptions grant Redblade-Forged on Hit"
+]
+},
+{
+"name": "Formative Years",
+"id": "30726",
+"stats": [
+"Select a clever trick learned in your youth"
+]
+},
+{
+"name": "From the Ashes",
+"id": "29066",
+"stats": [
+"Ignites you inflict spread to other Enemies that",
+"stay within 1.5 metres for 0.5 seconds"
+]
+},
+{
+"name": "Heat Mirage",
+"id": "15479",
+"stats": [
+"Consuming Redblade-Forged causes a Forged Mirage to Echo the Strike"
+]
+},
+{
+"name": "Lessons in War",
+"id": "635",
+"stats": [
+"Select a Skill learned from your time with a Warband",
+"Enables a set of passives associated with the selected Skill"
+]
+},
+{
+"name": "Lightning Strikes",
+"id": "5252",
+"stats": [
+"Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within its radius"
+]
+},
+{
+"name": "Manifold Master",
+"id": "50042",
+"stats": [
+"Gain an additional Weapon Set",
+"Select 1 free Weapon Mastery for each Weapon Set",
+"Martial Weapons have 20% reduced Attribute Requirements",
+"6 Passive Skill Points become Weapon Set Skill Points"
+]
+},
+{
+"name": "Molten Offering",
+"id": "15234",
+"stats": [
+"Gain added Fire Attack damage equal to 30% of thrown weapon's Fire damage"
+]
+},
+{
+"name": "Mountain's Favour",
+"id": "38214",
+"stats": [
+"Gain added Cold Attack damage equal to 30% of thrown weapon's Cold damage"
+]
+},
+{
+"name": "Myriad Flurry",
+"id": "40578",
+"stats": [
+"Create 3 Tempests with 40% less Durability",
+"Tempests no longer copy Projectiles"
+]
+},
+{
+"name": "One with Winter",
+"id": "54987",
+"stats": [
+"Freeze you inflict can be Consumed +1 times before being removed"
+]
+},
+{
+"name": "The Storm Lord",
+"id": "9029",
+"stats": [
+"Lightning damage from Hits does not Contribute to Shock Chance",
+"Lightning damage from Hits Contributes to Electrocution Buildup",
+"Targets you Electrocute are Shocked"
+]
+},
+{
+"name": "Traditions of Combat",
+"id": "34566",
+"stats": [
+"Choose a culture from which to learn and unlock passive benefits"
+]
+},
+{
+"name": "Tsoatha's Blessing",
+"id": "62321",
+"stats": [
+"Gain added Lightning Attack damage equal to 30% of thrown weapon's Lightning damage"
+]
+},
+{
+"name": "Warband: Fighting",
+"id": "56149",
+"stats": [
+"Select a Warband to reveal new Passive Skills"
+]
+},
+{
+"name": "Warband: Introduction",
+"id": "65349",
+"stats": [
+"Select a Warband to reveal new Passive Skills"
+]
+},
+{
+"name": "Warband: Mastery",
+"id": "36093",
+"stats": [
+"Select a Warband to reveal new Passive Skills"
+]
+},
+{
+"name": "Warband: Training",
+"id": "2714",
+"stats": [
+"Select a Warband to reveal new Passive Skills"
+]
+},
+{
+"name": "Weapon Mastery: Bombardment",
+"id": "18378",
+"stats": [
+"Repeatable Attacks have 20% chance to Repeat an additional time",
+"Projectiles have 50% additional chance to Chain",
+"Targets can be affected by +1 of your Poisons at the same time"
+]
+},
+{
+"name": "Weapon Mastery: Consideration",
+"id": "18262",
+"stats": [
+"+15% to Block chance",
+"10% increased Spirit",
+"Fissures Branch an additional time"
+]
+},
+{
+"name": "Weapon Mastery: Conviction",
+"id": "13437",
+"stats": [
+"20% of Blood Loss on enemies Leeched as Life on Killing Blow",
+"Physical Damage with Hits is Lucky",
+"Final Strikes can be performed twice in succession"
+]
+},
+{
+"name": "Weapon Mastery: Determination",
+"id": "46444",
+"stats": [
+"Intimidate enemies in your Presence on kill",
+"Parried Debuff lasts for an additional +1 second",
+"Your Strikes are Vampirically Boosted once every 6 seconds"
+]
+},
+{
+"name": "Weapon Mastery: Malice",
+"id": "8478",
+"stats": [
+"Hits with Empowered Attacks Impale",
+"Ambushing Hits inflict Corrupted Blood equal to 30% of Damage",
+"+5 to Maximum Darkness"
+]
+},
+{
+"name": "Weapon Mastery: Pinpoint",
+"id": "49122",
+"stats": [
+"20% more Ignite duration",
+"20% increased Cooldown Recovery Rate",
+"20% less Movement Speed Penalty from using Skills while moving"
+]
+},
+{
+"name": "Weapon Mastery: Ruin",
+"id": "32805",
+"stats": [
+"Strikes deal Splash Damage",
+"Generate 1 Glory when you kill an enemy",
+"Warcries Empower an additional Attack"
+]
+}
+]
+},
+"Knight": {
+"name": "Knight",
+"class": "Duelist",
+"notables": [
+{
+"name": "Bannerlord",
+"id": "36189",
+"stats": []
+},
+{
+"name": "Esteemed Mentor",
+"id": "52006",
+"stats": [
+"Grants Skill: Summon Squire"
+]
+},
+{
+"name": "Glorious Entrance",
+"id": "7040",
+"stats": [
+"Grants Skill: Liberator's Chariot"
+]
+},
+{
+"name": "Honourbound",
+"id": "39210",
+"stats": [
+"Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence",
+"Gain 4 Valour per 10 Glory consumed",
+"Grants Skill: Honourbound Blade"
+]
+},
+{
+"name": "Lead the Crusade",
+"id": "52121",
+"stats": [
+"Skills which require Glory generate 3 Glory every 2 seconds"
+]
+},
+{
+"name": "Oathsworn",
+"id": "14460",
+"stats": [
+"When you become Honourbound, gain a random non-damaging Shrine buff for 20 seconds"
+]
+},
+{
+"name": "Righteous Bastion",
+"id": "60095",
+"stats": [
+"Gain Guard for 4 seconds equal to 25% of Damage Blocked"
+]
+}
+]
+},
 "Tactician": {
 "name": "Tactician",
 "class": "Mercenary",
@@ -736,7 +1025,7 @@
 "id": "10371",
 "stats": [
 "Banners gain 5 Glory per second",
-"There is no Limit on the number of Banners you can place"
+"Skills can store up to double their maximum Glory"
 ]
 }
 ]
@@ -937,7 +1226,8 @@
 "id": "52374",
 "stats": [
 "+1 to maximum number of Summoned Totems",
-"Totems die 6 seconds after their Life is reduced to 0"
+"Totems die 6 seconds after their Life is reduced to 0",
+"50% increased Cost Efficiency of Skills used by Totems"
 ]
 }
 ]
@@ -986,8 +1276,8 @@
 "name": "Reactive Growth",
 "id": "58646",
 "stats": [
-"10% less Elemental Damage taken",
 "Adapt to the highest Elemental Damage Type of each Hit you take",
+"10% less Elemental Damage taken",
 "10% less Damage taken of each Elemental Damage Type per matching Adaptation"
 ]
 },
@@ -1002,8 +1292,8 @@
 "name": "Turning of the Seasons",
 "id": "62523",
 "stats": [
-"Enemies in your Presence have Exposure",
-"Gain 10% of Damage as Extra Damage of a random Element"
+"Gain 10% of Damage as Extra Damage of a random Element",
+"Enemies in your Presence have Exposure"
 ]
 },
 {
@@ -1023,7 +1313,7 @@
 "name": "Altered Flesh",
 "id": "18348",
 "stats": [
-"20% of Physical Damage taken as Chaos Damage",
+"15% of Physical Damage taken as Fire Damage",
 "20% of Lightning Damage taken as Fire Damage",
 "20% of Cold Damage taken as Fire Damage"
 ]
@@ -1032,7 +1322,7 @@
 "name": "Beidat's Gaze",
 "id": "36564",
 "stats": [
-"Reserves 25% of Life",
+"Reserves 33% of Life",
 "+1 to Maximum Mana per 6 Maximum Life"
 ]
 },
@@ -1040,7 +1330,7 @@
 "name": "Beidat's Hand",
 "id": "24039",
 "stats": [
-"Reserves 25% of Life",
+"Reserves 33% of Life",
 "+1 to Maximum Energy Shield per 8 Maximum Life"
 ]
 },
@@ -1048,16 +1338,8 @@
 "name": "Beidat's Will",
 "id": "46644",
 "stats": [
-"Reserves 25% of Life",
+"Reserves 33% of Life",
 "+1 to Maximum Spirit per 25 Maximum Life"
-]
-},
-{
-"name": "Bringer of Flame",
-"id": "18158",
-"stats": [
-"All Damage from you and Allies in your Presence",
-"contributes to Flammability and Ignite Magnitudes"
 ]
 },
 {
@@ -1068,18 +1350,22 @@
 ]
 },
 {
-"name": "Grinning Immolation",
-"id": "34419",
-"stats": [
-"Become Ignited when you deal a Critical Hit, taking 15% of your maximum Life and Energy Shield as Fire Damage per second",
-"50% more Critical Damage Bonus"
-]
+"name": "Infernal Covenant",
+"id": "18158",
+"stats": []
 },
 {
 "name": "Loyal Hellhound",
 "id": "17754",
 "stats": [
 "Grants Skill: Summon Infernal Hound"
+]
+},
+{
+"name": "Loyal Pack",
+"id": "10694",
+"stats": [
+"Summon 2 additional Infernal Hounds"
 ]
 },
 {
@@ -1091,22 +1377,17 @@
 },
 {
 "name": "Pyromantic Pact",
-"id": "13174",
+"id": "34419",
 "stats": [
-"Maximum Mana is replaced by twice as much Maximum Infernal Flame",
-"Gain Infernal Flame instead of spending Mana for Skill costs",
-"Take maximum Life and Energy Shield as Fire Damage when Infernal Flame reaches maximum",
-"Lose all Infernal Flame on reaching maximum Infernal Flame",
-"25% of Infernal Flame lost per second if none was gained in the past 2 seconds"
+"Gain 5% of Damage as Extra Fire Damage",
+"Grants Skill: Pyromantic Pact"
 ]
 },
 {
-"name": "Seething Body",
-"id": "10694",
+"name": "Vassal of K'Tash",
+"id": "13174",
 "stats": [
-"Gain Elemental Archon when you cast a Spell while on High Infernal Flame",
-"Elemental Archon does not expire while on High Infernal Flame",
-"Lose Elemental Archon on reaching maximum Infernal Flame"
+"Grants Skill: Demon Magus"
 ]
 }
 ]
@@ -1119,8 +1400,7 @@
 "name": "Blood Barbs",
 "id": "26282",
 "stats": [
-"Elemental Damage also Contributes to Bleeding Magnitude",
-"Bleeding you inflict on Cursed targets is Aggravated"
+"Grants Skill: Exsanguinate"
 ]
 },
 {
@@ -1131,10 +1411,10 @@
 ]
 },
 {
-"name": "Gore Spike",
-"id": "52703",
+"name": "Dominion of Blood",
+"id": "65518",
 "stats": [
-"1% increased Critical Damage Bonus per 50 current Life"
+"Grants Skill: Dominate"
 ]
 },
 {
@@ -1154,12 +1434,10 @@
 },
 {
 "name": "Sanguine Tides",
-"id": "65518",
+"id": "52703",
 "stats": [
-"Flasks do not recover Life",
-"Gain 1 Life Flask Charge per 2% Life spent",
-"On Hitting an Enemy while a Life Flask is at full Charges, 40% of its Charges are consumed",
-"Gain 1% of damage as Physical damage for 5 seconds per Charge consumed this way"
+"Life Leech effects are not removed when Unreserved Life is Filled",
+"Grants Skill: Blood Reservoir"
 ]
 },
 {
@@ -1242,7 +1520,7 @@
 "name": "Price of Power",
 "id": "2516",
 "stats": [
-"Spells consume a Power Charge if able to deal 40% more Damage"
+"Spells which do not already consume Power Charges consume a Power Charge if able to deal 40% more Damage"
 ]
 },
 {
@@ -1380,7 +1658,7 @@
 "id": "10987",
 "stats": [
 "Cascadable Spells have 20% chance to Echo",
-"Repeatable Spells have 20% chance to Repeat"
+"Repeatable Spells have 20% chance to Repeat an additional time"
 ]
 },
 {
@@ -1462,10 +1740,10 @@
 ]
 },
 {
-"name": "Kelari's Judgment",
+"name": "Kelari's Judgement",
 "id": "25653",
 "stats": [
-"Grants Skill: Kelari's Judgment"
+"Grants Skill: Kelari's Judgement"
 ]
 },
 {
@@ -1504,17 +1782,17 @@
 ]
 },
 {
+"name": "Ruzhan's Gambit",
+"id": "64591",
+"stats": [
+"Grants Skill: Ruzhan's Gambit"
+]
+},
+{
 "name": "Ruzhan's Reckoning",
 "id": "25683",
 "stats": [
 "Grants Skill: Ruzhan's Reckoning"
-]
-},
-{
-"name": "Ruzhan's Trap",
-"id": "64591",
-"stats": [
-"Grants Skill: Ruzhan's Trap"
 ]
 },
 {
@@ -1529,8 +1807,8 @@
 "name": "The Fourth Teaching",
 "id": "46091",
 "stats": [
-"-1 second to base Energy Shield Recharge delay",
-"40% more Energy Shield Recharge Rate while on Low Energy Shield"
+"40% more Energy Shield Recharge Rate while on Low Energy Shield",
+"-1 second to base Energy Shield Recharge delay"
 ]
 },
 {
@@ -1539,6 +1817,145 @@
 "stats": [
 "100% of Elemental Damage is taken from Mana before Life"
 ]
+}
+]
+},
+"Assassin": {
+"name": "Assassin",
+"class": "Shadow",
+"notables": [
+{
+"name": "Dark Fortune",
+"id": "63282",
+"stats": [
+"Regenerate 3 Darkness per second",
+"Darkness Remnants you create also grant 5 Shadowcloak"
+]
+},
+{
+"name": "First Blood",
+"id": "19530",
+"stats": [
+"Grants Skill: Bloodstalker"
+]
+},
+{
+"name": "Into the Shadows",
+"id": "11312",
+"stats": [
+"Grants Skill: Into The Shadows"
+]
+},
+{
+"name": "Lethal Venom",
+"id": "22050",
+"stats": [
+"Poisons you inflict deal Damage 30% faster",
+"Cannot inflict non-Necrotic Poison on targets already inflicted with non-Necrotic Poison",
+"Non-Necrotic Poison you inflict has 50% chance to be re-inflicted as Necrotic Poison after expiring, with an unscalable duration of 16 seconds"
+]
+},
+{
+"name": "Marked for Death",
+"id": "20159",
+"stats": [
+"Grants Skill: Assassin's Mark"
+]
+},
+{
+"name": "Prospero's Blade",
+"id": "1053",
+"stats": [
+"Unlocks: Soul Contracts",
+"Unique Bosses drop Prospero's Coins when slain",
+"You can equip up to 2 Prospero's Coins"
+]
+},
+{
+"name": "Reaper's Touch",
+"id": "12799",
+"stats": [
+"Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies",
+"15% more Damage against Rare and Unique enemies"
+]
+},
+{
+"name": "Soul Collector",
+"id": "29307",
+"stats": [
+"Gain 1 Killstreak per Power of slain enemies"
+]
+}
+]
+},
+"Infiltrator": {
+"name": "Infiltrator",
+"class": "Shadow",
+"notables": [
+{
+"name": "Expert Planning",
+"id": "58418",
+"stats": [
+"Non-Instant Skills with Cooldowns have +1 Cooldown Use",
+"30% increased Cooldown Recovery Rate"
+]
+},
+{
+"name": "Leave No Trace",
+"id": "52001",
+"stats": [
+"Non-Persistent Area Fire Skills are Detonators",
+"Skills detonated by Detonators deal 20% more Damage"
+]
+},
+{
+"name": "Perfect Crime",
+"id": "1226",
+"stats": [
+"20% of Damage from Hits is taken from your nearest Shade's Life before you",
+"Grants Skill: Scapegoat"
+]
+},
+{
+"name": "Stolen Sight",
+"id": "27091",
+"stats": [
+"Enemies Blinded by you have 30% reduced Critical Hit Chance",
+"You have Stolen Sight while a Blinded enemy is in your Presence"
+]
+},
+{
+"name": "Target: Cadigan's Forge",
+"id": "15622",
+"stats": [
+"You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging:",
+"+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+"+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation"
+]
+},
+{
+"name": "Target: Maligaro's Workshop",
+"id": "29322",
+"stats": [
+"You discovered Maligaro's Workshop and stole the Black Venom, granting:",
+"Impales inflicted are Spectral",
+"Chaos area damage dealt when Extracting Impales inflicts Neurotoxin"
+]
+},
+{
+"name": "Target: The Lord's Labyrinth",
+"id": "38263",
+"stats": [
+"You secretly entered the Lord's Labyrinth, taking its defences for your own:",
+"Trigger Dart Traps when one of your Hazards detonate",
+"Grants Skill: Dart Traps"
+]
+},
+{
+"name": "The Grand Heist",
+"id": "42151",
+"stats": []
 }
 ]
 },
@@ -1630,7 +2047,7 @@
 "id": "65173",
 "stats": [
 "Physical Damage Reduction from Armour is based on your combined Armour and Evasion Rating",
-"35% less Evasion Rating"
+"25% less Evasion Rating"
 ]
 },
 {
@@ -1652,7 +2069,7 @@
 "name": "I am the Blizzard...",
 "id": "23587",
 "stats": [
-"Gain 10% of Damage as Extra Cold Damage",
+"Gain 15% of Damage as Extra Cold Damage",
 "On Freezing Enemies create Chilled Ground"
 ]
 },
@@ -1660,7 +2077,7 @@
 "name": "I am the Thunder...",
 "id": "7621",
 "stats": [
-"Gain 10% of Damage as Extra Lightning Damage",
+"Gain 15% of Damage as Extra Lightning Damage",
 "25% chance on Shocking Enemies to created Shocked Ground"
 ]
 },
@@ -1706,25 +2123,8 @@
 "id": "59759",
 "stats": [
 "+10% to Maximum Chaos Resistance",
+"20% of Physical Damage taken as Chaos Damage",
 "Chaos Resistance is doubled"
-]
-},
-{
-"name": "Deepening Shadows",
-"id": "34817",
-"stats": [
-"1% increased maximum Darkness per 1% Chaos Resistance"
-]
-},
-{
-"name": "Embrace the Darkness",
-"id": "41076",
-"stats": [
-"You have no Spirit",
-"Base Maximum Darkness is 100",
-"Damage taken is Reserved from Darkness before being taken from Life or Energy Shield",
-"Darkness Reservation lasts for 5 seconds",
-"+10 to Maximum Darkness per Level"
 ]
 },
 {
@@ -1735,17 +2135,26 @@
 ]
 },
 {
-"name": "Inner Turmoil",
-"id": "18826",
+"name": "Herald of the Dreamer",
+"id": "34817",
 "stats": [
-"Gain 1 Volatility on inflicting an Elemental Ailment",
-"Take no Damage from Volatility"
+"Grants Skill: Herald of Chayula"
 ]
 },
 {
 "name": "Lucid Dreaming",
 "id": "52395",
-"stats": []
+"stats": [
+"Remnants you create have 50% increased effect",
+"Remnants can be collected from 50% further away"
+]
+},
+{
+"name": "Order of the Keepers",
+"id": "18826",
+"stats": [
+"Grants Skill: Keeper of the Flame"
+]
 },
 {
 "name": "Sap of Nightmares",
@@ -1755,11 +2164,17 @@
 ]
 },
 {
-"name": "Unravelling",
-"id": "3781",
+"name": "Shared Teachings",
+"id": "41076",
 "stats": [
-"Grants Unravelling"
+"You and your Keeper of the Flame Melee Hits grant the other Flame Training",
+"Grants Skill: Dreamer's Path"
 ]
+},
+{
+"name": "Threads of Chaos",
+"id": "3781",
+"stats": []
 },
 {
 "name": "Waking Dream",
@@ -1779,6 +2194,14 @@
 "Your Totem Limit is doubled",
 "No Charge requirement for placing Totems",
 "Totems reserve 75 Spirit each"
+]
+},
+{
+"name": "Arcane Archery",
+"id": 55208,
+"stats": [
+"You can equip a Wand while wielding a Bow",
+"50% less bonuses gained from Equipped Wand"
 ]
 },
 {
@@ -1839,14 +2262,6 @@
 ]
 },
 {
-"name": "Dance with Death",
-"id": 14226,
-"stats": [
-"25% more Skill Speed while Off Hand is empty and you have",
-"a One-Handed Martial Weapon equipped in your Main Hand"
-]
-},
-{
 "name": "Eldritch Battery",
 "id": 57513,
 "stats": [
@@ -1861,6 +2276,24 @@
 "Create Lightning Infusion Remnants instead of Fire",
 "Create Cold Infusion Remnants instead of Lightning",
 "Create Fire Infusion Remnants instead of Cold"
+]
+},
+{
+"name": "Embrace the Night",
+"id": 14793,
+"stats": [
+"You have no Spirit",
+"Base Maximum Nightguard is 100",
+"+10 to Maximum Nightguard per Level",
+"If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able",
+"Nightguard Reservation lasts for 5 seconds"
+]
+},
+{
+"name": "Emergency Aid",
+"id": 33255,
+"stats": [
+"Your Companions use your Life Flasks when reaching Low Life"
 ]
 },
 {
@@ -1908,6 +2341,13 @@
 ]
 },
 {
+"name": "Indomitable Will",
+"id": 16498,
+"stats": [
+"Modifiers which add a percentage of maximum Energy Shield to your Stun or Ailment Threshold add a percentage of maximum Mana to your Stun or Ailment Threshold instead"
+]
+},
+{
 "name": "Iron Reflexes",
 "id": 28492,
 "stats": [
@@ -1950,8 +2390,8 @@
 "name": "Pain Attunement",
 "id": 55048,
 "stats": [
-"30% less Critical Damage Bonus when on Full Life",
-"30% more Critical Damage Bonus when on Low Life"
+"Deal 20% more Damage for 8 seconds when you are Hit by an Enemy when on Low Life",
+"Hits against you have 50% more Critical Damage Bonus"
 ]
 },
 {
@@ -1993,10 +2433,18 @@
 "name": "Scarred Faith",
 "id": 49547,
 "stats": [
-"5% of Physical Damage prevented Recouped as Energy Shield per enemy Power",
+"5% of Physical Damage prevented Recouped as Energy Shield per monster Power",
 "Energy Shield does not Recharge",
 "You cannot Recover Energy Shield from Regeneration",
 "You cannot Recover Energy Shield to above Armour"
+]
+},
+{
+"name": "Trarthan Ingenuity",
+"id": 33420,
+"stats": [
+"You can use Grenade Skills with any Main Hand Martial Weapon",
+"Grenade Skills require consuming 10 Mana Flask charges"
 ]
 },
 {
@@ -2013,7 +2461,8 @@
 "id": 14540,
 "stats": [
 "Cannot be Light Stunned",
-"Cannot Dodge Roll or Sprint"
+"Hits taken while Sprinting only cause 35% Heavy Stun buildup",
+"Movement Speed bonus from Sprinting is halved"
 ]
 },
 {
@@ -2042,6 +2491,14 @@
 "deal 50% more damage",
 "cost 50% less",
 "have 75% less duration"
+]
+},
+{
+"name": "Withering Disintegration",
+"id": 59451,
+"stats": [
+"Withered you inflict also increases Chaos Hit Damage Taken",
+"You deal no Damage over Time"
 ]
 },
 {
