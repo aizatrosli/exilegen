@@ -38,6 +38,8 @@ def test_game_1_0_constants():
 # ---------------------------------------------------------------------------------------------- builder rules
 from unittest import mock
 
+import pytest
+
 from exilegen import patch
 from exilegen.builder import mechgraph
 
@@ -46,7 +48,21 @@ def _rules(v):
     return mock.patch.dict(os.environ, {"EXG_GAME_RULES": v})
 
 
-def test_rules_default_to_1_0_and_data_is_pre_1_0():
+@pytest.fixture
+def tree_0_5(tmp_path, monkeypatch):
+    """Pretend the builder caches are still on the 0.5 tree (the pre-1.0 rules only apply there)."""
+    p = tmp_path / "tree.json"
+    p.write_text(json.dumps({"tree_version": "0_5"}))
+    monkeypatch.setattr(patch, "TREE_CACHE", str(p))
+    return p
+
+
+def test_cache_is_on_the_1_0_tree():
+    assert patch.data_tree_version() == "1_0"
+    assert not patch.data_is_pre_1_0()
+
+
+def test_rules_default_to_1_0_and_data_is_pre_1_0(tree_0_5):
     with mock.patch.dict(os.environ, {}, clear=False):
         os.environ.pop("EXG_GAME_RULES", None)
         assert patch.is_1_0_rules()
@@ -92,13 +108,11 @@ def test_ascendancy_node_status():
 def test_mechgraph_drops_removed_ascendancy_nodes():
     with _rules("1.0"):
         g = mechgraph.MechGraph()
+        # removed notables are gone: dropped by the rules on a 0.5 tree, absent from the 1.0 tree itself
         assert "asc:Blood Mage:Gore Spike" not in g.entities
-        assert "Infernalist:Bringer of Flame" in g.dropped_1_0
+        assert "asc:Infernalist:Bringer of Flame" not in g.entities
         assert g.entities["asc:Infernalist:Pyromantic Pact"].meta.get("patch") == "reworked"
         assert g.spec.get("volatility", 0.0) == 0.0
-    with _rules("0.5"):
-        g = mechgraph.MechGraph()
-        assert "asc:Blood Mage:Gore Spike" in g.entities
 
 
 def test_mechgraph_bleed_outranks_its_0_5_weight():
@@ -122,7 +136,7 @@ def test_tree_audit_and_flags():
         "crit_from_tree", "chance_to_poison_or_bleed_from_tree", "max_charges_from_tree"}
 
 
-def test_record_flags_rank_as_unverified():
+def test_record_flags_rank_as_unverified(tree_0_5):
     sk = {"main_skill": "Spark", "supports": ["Ambush"], "ascendancy": "Infernalist",
           "ascendancy_nodes": ["Pyromantic Pact"], "keystones": ["Pain Attunement"], "uniques": [{"name": "Dead Ringer"}]}
     with _rules("1.0"):
@@ -136,7 +150,7 @@ def test_record_flags_rank_as_unverified():
         assert patch.record_flags(sk, {}, {"max_charges_from_tree": 1}) == []
 
 
-def test_archive_ranks_pre_1_0_builds_below_verified(tmp_path):
+def test_archive_ranks_pre_1_0_builds_below_verified(tmp_path, tree_0_5):
     from exilegen.builder.archive import Archive, Entry
     from exilegen.builder.contracts import BuildResult, Skeleton
     arch = Archive(str(tmp_path))

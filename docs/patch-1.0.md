@@ -196,6 +196,11 @@ They are not dropped.
 
 ## 8. To do when PoB ships 1.0 data
 
+**Done 12 Dec 2026.** pob-redux was already on PoB 0.25.0 with the 1.0 tree. `swap_tree.py --skip-sync` rebuilt
+the builder data from it: tree `1_0`, 27 ascendancies including Knight, Master at Arms, Assassin and Infiltrator,
+and 38 keystones including the six new ones. The pre-1.0 flags are now off. PoB 0.25.0 still has the 0.5 gem and
+unique lists (838 skills, 433 uniques), so new gems and uniques arrive with a later PoB.
+
 One command runs steps 1 to 4 below and checks each one:
 
 ```sh
