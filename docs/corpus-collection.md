@@ -63,7 +63,7 @@ The sample contains 93 distinct main skills, 31 classes and 352 skill × class c
 
 `python3 tools/ninja-collect/daily.py ROOT [--baseline OLD/overview.json] [--max-minutes 8] [--league URL] [--full]`
 
-- Finds the current league from `GET /poe2/api/data/snapshot-versions` (exp type) and `GET /poe2/api/data/build-index-state`. It skips Standard, hardcore, SSF, private and the old 0.x leagues unless `--league` names one; with several, the league with the most characters wins.
+- Finds the current league from `GET /poe2/api/data/snapshot-versions` (exp type) and `GET /poe2/api/data/build-index-state`. It skips hardcore, SSF, private and the old 0.x and Early Access leagues unless `--league` names one. Standard counts only when there is no challenge league (1.0 may launch without one); otherwise the league with the most characters wins.
 - Pulls a smaller daily sample into `ROOT/runs/<version>/` through `collect.py` (top 100 overall, top 40 skills × their top 3 ascendancies × 4 characters, top 3 per class: about 600 builds, about 12 minutes). `--full` keeps the 0.5 corpus sizes. `collect.py` now reads `NINJA_VERSION`, `NINJA_OVERVIEW`, `NINJA_LEAGUE` and the `NINJA_*` sample sizes from the environment.
 - Collection stops after `--max-minutes` and resumes on the next run, so a scheduler can loop it.
 - When the pull finishes, `tools/analysis/meta/daily_meta.py` writes `report.md` and `shares.csv`: ladder play shares (ascendancy, main skills, all gems, spirit gems, keystones, anointments, items, traits, weapon modes) with the change since the previous snapshot and against the 0.5 baseline, plus the gems most linked to each main skill and the uniques in the sampled PoB codes. It needs no PoB evaluation.

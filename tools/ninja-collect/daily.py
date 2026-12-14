@@ -16,8 +16,8 @@ import ninja
 
 # Daily sample: smaller than the 0.5 corpus (about 600 builds, ~12 min at 1 req/s). --full uses collect.py defaults.
 DAILY = {"NINJA_N_SKILLS": "40", "NINJA_ASC_PER_SKILL": "3", "NINJA_PER_COMBO": "4", "NINJA_TOP_OVERALL": "100", "NINJA_PER_CLASS_TOP": "3"}
-SKIP_WORDS = ("standard", "hardcore", "hc ", "ssf", "ruthless", "exilecon", "(pl")
-OLD = ("forbidden rites", "runes of aldur")
+SKIP_WORDS = ("hardcore", "hc ", "ssf", "ruthless", "exilecon", "(pl")
+OLD = ("forbidden rites", "runes of aldur", "early access")
 
 
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -31,12 +31,20 @@ def get_json(path):
 
 def discover(league=None):
     """Return (snapshot dict or None, diagnostics). Snapshot: {league, url, version, overview}."""
-    snaps = get_json("/poe2/api/data/snapshot-versions")
+    # Since 1.0, snapshot-versions answers only per league (?league=<url>); the league list is in index-state.
     leagues = get_json("/poe2/api/data/build-index-state").get("leagueBuilds", [])
+    pub = [l["url"] for l in get_json("/poe2/api/data/index-state").get("buildLeagues", []) if not l.get("isPrivate")]
+    snaps = []
+    for url in pub:
+        low = url.lower()
+        if not league and (any(w.strip() in low for w in ("hc", "ssf", "ruthless", "exilecon")) or any(o.replace(" ", "") in low for o in OLD)):
+            continue
+        for s in get_json(f"/poe2/api/data/snapshot-versions?league={url}") or []:
+            snaps.append(s)
     totals = {l.get("leagueUrl"): l.get("total") for l in leagues}
     names = {l.get("leagueUrl"): l.get("leagueName") for l in leagues}
     diag = {"checkedUtc": now(), "snapshotVersions": len(snaps) if isinstance(snaps, list) else snaps,
-            "publicLeagues": [(l.get("leagueName"), l.get("total")) for l in leagues if l.get("category") == 1]}
+            "publicLeagues": [(l.get("leagueName"), l.get("total")) for l in leagues if l.get("category") in (0, 1)]}
     cands = []
     for s in snaps if isinstance(snaps, list) else []:
         url = s.get("url") or s.get("leagueUrl") or ""
@@ -51,6 +59,9 @@ def discover(league=None):
         elif any(w in low for w in SKIP_WORDS) or any(o in low for o in OLD) or s.get("isPrivate"):
             continue
         cands.append({"league": name, "url": url, "version": ver, "overview": ovw, "total": totals.get(url)})
+    # 1.0 may launch without a challenge league, so Standard counts, but a challenge league wins over it.
+    if not league and any("standard" not in (c["url"] + c["league"]).lower() for c in cands):
+        cands = [c for c in cands if "standard" not in (c["url"] + c["league"]).lower()]
     diag["candidates"] = cands
     cands.sort(key=lambda c: -(c["total"] or 0))
     return (cands[0] if cands else None), diag
@@ -88,7 +99,9 @@ def main():
     if not a.full: env.update(DAILY)
     prog = {}
     try:
-        subprocess.run([sys.executable, "-I", HERE + "/collect.py"], env=env, timeout=a.max_minutes * 60, check=False)
+        r = subprocess.run([sys.executable, "-I", HERE + "/collect.py"], env=env, timeout=a.max_minutes * 60, check=False)
+        if r.returncode != 0:
+            save(); print("collect.py failed with exit", r.returncode); return 5
     except subprocess.TimeoutExpired:
         pass
     if os.path.exists(run + "progress.json"): prog = json.load(open(run + "progress.json"))
