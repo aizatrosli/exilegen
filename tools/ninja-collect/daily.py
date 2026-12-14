@@ -31,12 +31,20 @@ def get_json(path):
 
 def discover(league=None):
     """Return (snapshot dict or None, diagnostics). Snapshot: {league, url, version, overview}."""
-    snaps = get_json("/poe2/api/data/snapshot-versions")
+    # Since 1.0, snapshot-versions answers only per league (?league=<url>); the league list is in index-state.
     leagues = get_json("/poe2/api/data/build-index-state").get("leagueBuilds", [])
+    pub = [l["url"] for l in get_json("/poe2/api/data/index-state").get("buildLeagues", []) if not l.get("isPrivate")]
+    snaps = []
+    for url in pub:
+        low = url.lower()
+        if not league and (any(w.strip() in low for w in ("hc", "ssf", "ruthless", "exilecon")) or any(o.replace(" ", "") in low for o in OLD)):
+            continue
+        for s in get_json(f"/poe2/api/data/snapshot-versions?league={url}") or []:
+            snaps.append(s)
     totals = {l.get("leagueUrl"): l.get("total") for l in leagues}
     names = {l.get("leagueUrl"): l.get("leagueName") for l in leagues}
     diag = {"checkedUtc": now(), "snapshotVersions": len(snaps) if isinstance(snaps, list) else snaps,
-            "publicLeagues": [(l.get("leagueName"), l.get("total")) for l in leagues if l.get("category") == 1]}
+            "publicLeagues": [(l.get("leagueName"), l.get("total")) for l in leagues if l.get("category") in (0, 1)]}
     cands = []
     for s in snaps if isinstance(snaps, list) else []:
         url = s.get("url") or s.get("leagueUrl") or ""
@@ -91,7 +99,9 @@ def main():
     if not a.full: env.update(DAILY)
     prog = {}
     try:
-        subprocess.run([sys.executable, "-I", HERE + "/collect.py"], env=env, timeout=a.max_minutes * 60, check=False)
+        r = subprocess.run([sys.executable, "-I", HERE + "/collect.py"], env=env, timeout=a.max_minutes * 60, check=False)
+        if r.returncode != 0:
+            save(); print("collect.py failed with exit", r.returncode); return 5
     except subprocess.TimeoutExpired:
         pass
     if os.path.exists(run + "progress.json"): prog = json.load(open(run + "progress.json"))
